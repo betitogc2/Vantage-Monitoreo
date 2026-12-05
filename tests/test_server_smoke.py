@@ -43,7 +43,7 @@ class TestVantageMonitor(unittest.TestCase):
         self.assertNotIn("sso_widget.js", html, "Vantage Monitor es de acceso libre y no debe cargar sso_widget.js")
         for required_id in (
             "btnScopeOp", "btnScopeEng", "pane-op-overview", "pane-eng-nodes",
-            "heroLiveNodesGrid", "top5List24h", "top5List7d", "top5List30d", "opVitalsCompactList",
+            "heroLiveNodesGrid", "miniKpiStrip", "top10WorkflowsList", "deepHistoryDetails",
             "wfDetailModal", "methodologyModal"
         ):
             self.assertIn(required_id, html, f"Falta elemento estructural {required_id} en index.html")

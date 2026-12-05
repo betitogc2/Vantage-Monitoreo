@@ -1041,7 +1041,7 @@
     .bar-fill.violet { background: var(--tu-violet); }
 
     /* =========================================================================
-       FILA 1 HERO: 4 TARJETAS EN VIVO POR NODO LIGHTSPEED (CPU, RAM, GPU, 10.9.20.0/24)
+       FILA 1 HERO LIMPIA: 4 TARJETAS EN VIVO POR NODO (SIN SUB-CAJAS ANIDADAS)
        ========================================================================= */
     .hero-nodes-live-grid {
       display: grid;
@@ -1050,14 +1050,14 @@
     }
 
     .hero-node-card {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 100%), var(--surface);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-top: 3px solid var(--node-accent, var(--tu-cyan));
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 13px;
       position: relative;
       overflow: hidden;
       transition: border-color 160ms ease, box-shadow 160ms ease;
@@ -1066,7 +1066,7 @@
     .hero-node-card:hover {
       border-color: var(--bd-strong);
       border-top-color: var(--node-accent, var(--tu-cyan));
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
     }
 
     .hero-node-card.offline {
@@ -1092,7 +1092,7 @@
     .hero-node-ip {
       font-family: var(--font-mono);
       font-size: 13px;
-      color: var(--tu-cyan);
+      color: var(--text-muted);
       font-variant-numeric: tabular-nums;
       margin-top: 2px;
     }
@@ -1101,13 +1101,13 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 700;
-      background: rgba(63, 185, 80, 0.13);
-      border: 1px solid rgba(63, 185, 80, 0.42);
+      background: rgba(63, 185, 80, 0.12);
+      border: 1px solid rgba(63, 185, 80, 0.36);
       color: #86EFAC;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
@@ -1124,7 +1124,7 @@
       height: 7px;
       border-radius: 50%;
       background: var(--tu-green);
-      box-shadow: 0 0 8px rgba(63, 185, 80, 0.85);
+      box-shadow: 0 0 7px rgba(63, 185, 80, 0.8);
       flex-shrink: 0;
     }
 
@@ -1136,14 +1136,10 @@
     .hero-metrics-stack {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 11px;
     }
 
-    .hero-metric-row {
-      background: var(--surface-2);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 8px;
-      padding: 7px 10px;
+    .hero-metric-line {
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -1159,30 +1155,25 @@
 
     .hero-metric-lbl {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-metric-lbl span {
+      color: var(--text-dim);
+      font-weight: 500;
     }
 
     .hero-metric-val {
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--text);
       font-variant-numeric: tabular-nums;
-    }
-
-    .hero-metric-sub {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .hero-node-foot {
@@ -1190,12 +1181,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-top: 4px;
+      padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 13px;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
-      flex-wrap: wrap;
     }
 
     .hero-foot-link {
@@ -1215,180 +1205,96 @@
     }
 
     /* =========================================================================
-       FILA 2 COMPACTA: TOP 5 WORKFLOWS (24H / 7D / 30D) + PULSO OPERATIVO CLAVE
+       FILA 2 LIMPIA: 4 MINI-TARJETAS DE PULSO OPERATIVO (ALINEADAS 4 COL)
        ========================================================================= */
-    .compact-top5-grid {
+    .mini-kpi-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
-      align-items: stretch;
     }
 
-    .compact-card {
+    .mini-kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .compact-card::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      background: var(--cc-accent, var(--tu-orange));
-    }
-
-    .compact-card-hdr {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .compact-card-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.25;
-    }
-
-    .compact-card-sub {
-      font-size: 13px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      margin-top: 1px;
-    }
-
-    .top5-mini-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .top5-mini-row {
-      background: var(--surface-2);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 8px;
-      padding: 7px 9px;
+      border-left: 3px solid var(--mk-accent, var(--tu-cyan));
+      border-radius: 11px;
+      padding: 13px 16px;
       display: flex;
       flex-direction: column;
       gap: 4px;
       cursor: pointer;
-      transition: background-color 130ms ease, border-color 130ms ease;
+      transition: border-color 150ms ease, background-color 150ms ease;
     }
 
-    .top5-mini-row:hover {
-      background: var(--surface-3);
-      border-color: var(--tu-orange);
+    .mini-kpi-card:hover {
+      background: var(--surface-2);
+      border-color: var(--bd-strong);
+      border-left-color: var(--mk-accent, var(--tu-cyan));
     }
 
-    .top5-mini-top {
-      display: grid;
-      grid-template-columns: 26px minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .top5-mini-rank {
-      font-family: var(--font-mono);
+    .mini-kpi-lbl {
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
       color: var(--text-muted);
+    }
+
+    .mini-kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
       font-variant-numeric: tabular-nums;
     }
 
-    .top5-mini-rank.top1 {
-      color: #FDBA74;
-    }
-
-    .top5-mini-name {
+    .mini-kpi-sub {
       font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .top5-mini-val {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .top5-mini-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .top5-bar {
-      height: 4px;
-      background: #121316;
-      border-radius: 999px;
+    /* ACORDEÓN DE DIVULGACIÓN PROGRESIVA PARA HISTÓRICO DENSO */
+    details.progressive-history {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       overflow: hidden;
     }
 
-    .top5-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--cc-accent, var(--tu-orange));
-    }
-
-    .vitals-mini-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .vital-mini-item {
-      background: var(--surface-2);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 8px;
-      padding: 8px 10px;
+    details.progressive-history > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      transition: background-color 130ms ease, border-color 130ms ease;
+      gap: 12px;
+      user-select: none;
+      transition: background-color 140ms ease;
     }
 
-    .vital-mini-item:hover {
-      background: var(--surface-3);
-      border-color: var(--bd-strong);
+    details.progressive-history > summary::-webkit-details-marker {
+      display: none;
     }
 
-    .vital-mini-lbl {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.2;
+    details.progressive-history > summary:hover {
+      background: var(--surface-2);
     }
 
-    .vital-mini-sub {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
+    .progressive-body {
+      padding: 0 20px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
     }
 
     .gpu-list {
@@ -1679,7 +1585,7 @@
 
     /* RESPONSIVE MÓVIL INTEGRAL (<= 960px & <= 768px) */
     @media (max-width: 1360px) {
-      .hero-nodes-live-grid, .compact-top5-grid {
+      .hero-nodes-live-grid, .mini-kpi-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
@@ -1719,7 +1625,7 @@
       .header-title {
         font-size: 21px !important;
       }
-      .hero-nodes-live-grid, .compact-top5-grid, .kpi-grid-op, .kpi-grid-eng, .nodes-grid, .alerts-stack, .meter-grid, .gpu-list, .modal-kpi-strip, .method-grid, .peak-valley-duo {
+      .hero-nodes-live-grid, .mini-kpi-strip, .kpi-grid-op, .kpi-grid-eng, .nodes-grid, .alerts-stack, .meter-grid, .gpu-list, .modal-kpi-strip, .method-grid, .peak-valley-duo {
         grid-template-columns: 1fr;
       }
       .top10-item {
@@ -1933,140 +1839,54 @@
 
   <main class="tu-main">
     <!-- =========================================================================
-         ÁMBITO 1 · VISTA 1.1: PANORAMA & TOP WORKFLOWS (OPERACIÓN)
+         ÁMBITO 1 · VISTA 1.1: PANORAMA & TOP WORKFLOWS (DISEÑO LIMPIO SIN DUPLICACIÓN)
          ========================================================================= -->
     <section class="tab-pane active" id="pane-op-overview">
-      <!-- LÍNEA 1 (PRIMERA LÍNEA HERO): 4 TARJETAS EN VIVO (1 POR NODO LIGHTSPEED G10: CPU, RAM, GPU, RED 10.9.20.0/24) -->
+      <!-- LÍNEA 1: 4 TARJETAS EN VIVO (1 POR NODO LIGHTSPEED G10: CPU, RAM, GPU, RED 10.9.20.0/24) -->
       <div class="hero-nodes-live-grid" id="heroLiveNodesGrid" aria-label="Estado en vivo de los 4 nodos Lightspeed"></div>
 
-      <!-- LÍNEA 2 (TARJETAS COMPACTAS): TOP 5 MAYOR CARGA (24 HRS, 7 DÍAS, 30 DÍAS) + DATOS CLAVE OPERATIVOS -->
-      <div class="compact-top5-grid" aria-label="Top 5 workflows por ventana y pulso operativo">
-        <article class="compact-card tu-spotlight" style="--cc-accent:#38BDF8;">
-          <div class="compact-card-hdr">
-            <div>
-              <h2 class="compact-card-title">Top 5 Mayor Carga · 24 Horas</h2>
-              <div class="compact-card-sub" id="top5Sub24h">--</div>
-            </div>
-            <span class="mini-chip cyan">24h</span>
-          </div>
-          <div class="top5-mini-list" id="top5List24h"></div>
-        </article>
-
-        <article class="compact-card tu-spotlight" style="--cc-accent:#FF5900;">
-          <div class="compact-card-hdr">
-            <div>
-              <h2 class="compact-card-title">Top 5 Mayor Carga · 7 Días</h2>
-              <div class="compact-card-sub" id="top5Sub7d">--</div>
-            </div>
-            <span class="mini-chip orange">7d</span>
-          </div>
-          <div class="top5-mini-list" id="top5List7d"></div>
-        </article>
-
-        <article class="compact-card tu-spotlight" style="--cc-accent:#A855F7;">
-          <div class="compact-card-hdr">
-            <div>
-              <h2 class="compact-card-title">Top 5 Mayor Carga · 30 Días</h2>
-              <div class="compact-card-sub" id="top5Sub30d">--</div>
-            </div>
-            <span class="mini-chip" style="border-color:rgba(168,85,247,0.45);color:#D8B4FE;background:rgba(168,85,247,0.14);">30d</span>
-          </div>
-          <div class="top5-mini-list" id="top5List30d"></div>
-        </article>
-
-        <article class="compact-card tu-spotlight" style="--cc-accent:#3FB950;">
-          <div class="compact-card-hdr">
-            <div>
-              <h2 class="compact-card-title">Pulso Operativo y Datos Clave</h2>
-              <div class="compact-card-sub" id="vitalsSubHdr">Estado global del dominio Vantage</div>
-            </div>
-            <span class="mini-chip green" id="vitalsLiveBadge">EN VIVO</span>
-          </div>
-          <div class="vitals-mini-list" id="opVitalsCompactList"></div>
-        </article>
-      </div>
-
-      <!-- Indicadores por Ventana Seleccionada (24h / 7d / 30d) -->
-      <div class="kpi-grid-op" aria-label="Indicadores operativos de Vantage">
-        <div class="kpi-card tu-spotlight clickable" style="--kpi-accent:#38BDF8;" onclick="switchTab('op-jobs')">
-          <div class="kpi-top">
-            <span class="kpi-label" id="kpiOpJobsLbl">Trabajos Procesados (30 días)</span>
-            <span class="kpi-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-            </span>
-          </div>
-          <div class="kpi-value" id="kpiOpJobsVal">--</div>
-          <div class="kpi-sub" id="kpiOpJobsSub">--</div>
+      <!-- LÍNEA 2: 4 MINI-TARJETAS DE PULSO OPERATIVO CLAVE (SIN CAJAS ANIDADAS NI REPETICIÓN) -->
+      <div class="mini-kpi-strip" id="miniKpiStrip" aria-label="Indicadores operativos clave">
+        <div class="mini-kpi-card tu-spotlight" id="miniKpiQueueCard" style="--mk-accent:#3FB950;" role="button" tabindex="0" onclick="switchTab('op-jobs')" onkeydown="if(event.key==='Enter')switchTab('op-jobs')">
+          <div class="mini-kpi-lbl">Cola en Vivo y Éxito (24h)</div>
+          <div class="mini-kpi-val" id="mkQueueVal">--</div>
+          <div class="mini-kpi-sub" id="mkQueueSub">--</div>
         </div>
 
-        <div class="kpi-card tu-spotlight" style="--kpi-accent:#FF5900;">
-          <div class="kpi-top">
-            <span class="kpi-label" id="kpiOpPeakLbl">Horas de Mayor Uso (Pico)</span>
-            <span class="kpi-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
-            </span>
-          </div>
-          <div class="kpi-value" id="kpiOpPeakVal">--:--</div>
-          <div class="kpi-sub" id="kpiOpPeakSub">--</div>
+        <div class="mini-kpi-card tu-spotlight" id="miniKpiLoadCard" style="--mk-accent:#38BDF8;" role="button" tabindex="0" onclick="switchTab('op-jobs')" onkeydown="if(event.key==='Enter')switchTab('op-jobs')">
+          <div class="mini-kpi-lbl" id="mkLoadLbl">Carga Procesada (30 días)</div>
+          <div class="mini-kpi-val" id="mkLoadVal">--</div>
+          <div class="mini-kpi-sub" id="mkLoadSub">--</div>
         </div>
 
-        <div class="kpi-card tu-spotlight" style="--kpi-accent:#3FB950;">
-          <div class="kpi-top">
-            <span class="kpi-label" id="kpiOpValleyLbl">Horas de Menor Uso (Valle)</span>
-            <span class="kpi-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
-            </span>
-          </div>
-          <div class="kpi-value" id="kpiOpValleyVal">--:--</div>
-          <div class="kpi-sub" id="kpiOpValleySub">--</div>
+        <div class="mini-kpi-card tu-spotlight" id="miniKpiHoursCard" style="--mk-accent:#FF5900;" role="button" tabindex="0" onclick="document.getElementById('hourlyChart').scrollIntoView({behavior:'smooth'})" onkeydown="if(event.key==='Enter')document.getElementById('hourlyChart').scrollIntoView({behavior:'smooth'})">
+          <div class="mini-kpi-lbl" id="mkHoursLbl">Hora Pico vs. Valle (30 días)</div>
+          <div class="mini-kpi-val" id="mkHoursVal">--</div>
+          <div class="mini-kpi-sub" id="mkHoursSub">--</div>
         </div>
 
-        <div class="kpi-card tu-spotlight clickable" style="--kpi-accent:#FFC80A;" id="kpiTopCatCard">
-          <div class="kpi-top">
-            <span class="kpi-label" id="kpiOpCatLbl">Categoría con Mayor Tiempo Proc.</span>
-            <span class="kpi-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-            </span>
-          </div>
-          <div class="kpi-value compact-txt" id="kpiOpCatVal">--</div>
-          <div class="kpi-sub" id="kpiOpCatSub">--</div>
-        </div>
-
-        <div class="kpi-card tu-spotlight clickable" style="--kpi-accent:#38BDF8;" onclick="openWorkflowFilter('active_7d')">
-          <div class="kpi-top">
-            <span class="kpi-label">Workflows Activos Recientes</span>
-            <span class="kpi-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-            </span>
-          </div>
-          <div class="kpi-value" id="kpiOpWfActiveVal">--</div>
-          <div class="kpi-sub" id="kpiOpWfActiveSub">--</div>
-        </div>
-
-        <div class="kpi-card tu-spotlight clickable" style="--kpi-accent:#CA2173;" onclick="openWorkflowFilter('online_unused_30d')">
-          <div class="kpi-top">
-            <span class="kpi-label">Online Sin Uso (Candidatos a Apagar)</span>
-            <span class="kpi-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            </span>
-          </div>
-          <div class="kpi-value" id="kpiOpOnlineUnusedVal">--</div>
-          <div class="kpi-sub" id="kpiOpOnlineUnusedSub">--</div>
+        <div class="mini-kpi-card tu-spotlight" id="miniKpiUnusedCard" style="--mk-accent:#CA2173;" role="button" tabindex="0" onclick="openWorkflowFilter('online_unused_30d')" onkeydown="if(event.key==='Enter')openWorkflowFilter('online_unused_30d')">
+          <div class="mini-kpi-lbl">Higiene de Workflows</div>
+          <div class="mini-kpi-val" id="mkUnusedVal">--</div>
+          <div class="mini-kpi-sub" id="mkUnusedSub">--</div>
         </div>
       </div>
 
-      <!-- FILA 1 (HERO PRIORITARIO F-PATTERN): TOP 10 WORKFLOWS + CURVA HORARIA & VENTANAS PICO/VALLE -->
+      <!-- LÍNEA 3: TOP 5 WORKFLOWS CON SWITCH [24H | 7D | 30D] + CURVA DE USO POR HORA -->
       <div class="hero-top-grid">
         <div class="panel">
           <div class="panel-hdr">
             <div class="panel-title-grp">
-              <h2 class="panel-title" id="topWfPanelTitle">Top 10 Workflows con Más Trabajos</h2>
-              <div class="panel-subtitle">Ranking directo de demanda; pulsa cualquier workflow para abrir sus nodos de ejecución y clips</div>
+              <h2 class="panel-title" id="topWfPanelTitle">Top 5 Workflows con Mayor Carga (30 días)</h2>
+              <div class="panel-subtitle" id="topWfSubtitle">Cambia de ventana al instante o pulsa un workflow para inspeccionar sus nodos y clips</div>
             </div>
             <div class="pill-group">
-              <button type="button" class="filter-pill active" id="btnTopWfJobs" onclick="setTopWfMode('jobs')">Más Trabajos</button>
-              <button type="button" class="filter-pill" id="btnTopWfCompute" onclick="setTopWfMode('compute')">Mayor Tiempo</button>
-              <button type="button" class="btn hdr-btn btn-method-slate" style="min-height:36px;padding:6px 12px;font-size:13px;" onclick="openWorkflowFilter('all')">Ver todos</button>
+              <button type="button" class="filter-pill win-btn-inline" data-win="24h" onclick="setTimeWindow('24h')">24h</button>
+              <button type="button" class="filter-pill win-btn-inline" data-win="7d" onclick="setTimeWindow('7d')">7d</button>
+              <button type="button" class="filter-pill win-btn-inline active" data-win="30d" onclick="setTimeWindow('30d')">30d</button>
+              <button type="button" class="filter-pill active" id="btnTopWfCompute" onclick="setTopWfMode('compute')">Tiempo</button>
+              <button type="button" class="filter-pill" id="btnTopWfJobs" onclick="setTopWfMode('jobs')">Jobs</button>
+              <button type="button" class="btn hdr-btn btn-method-slate" style="min-height:34px;padding:4px 10px;font-size:13px;" onclick="openWorkflowFilter('all')">Catálogo</button>
             </div>
           </div>
           <div class="top10-list" id="top10WorkflowsList"></div>
@@ -2076,43 +1896,33 @@
           <div class="panel-hdr">
             <div class="panel-title-grp">
               <h2 class="panel-title" id="hourlyPanelTitle">Curva de Uso por Hora (00:00 – 23:59 CST)</h2>
-              <div class="panel-subtitle" id="peakValleySubtitle">Naranja marca las 3 horas pico; verde indica las 3 ventanas valle de menor carga</div>
+              <div class="panel-subtitle" id="peakValleySubtitle">Naranja marca las 3 horas pico; verde indica las 3 ventanas valle</div>
             </div>
             <div class="pill-group">
-              <button type="button" class="filter-pill active" id="btnHrJobs" onclick="setHourlyMode('jobs')">Por Jobs</button>
-              <button type="button" class="filter-pill" id="btnHrCompute" onclick="setHourlyMode('compute')">Por Tiempo Proc.</button>
+              <button type="button" class="filter-pill active" id="btnHrJobs" onclick="setHourlyMode('jobs')">Jobs</button>
+              <button type="button" class="filter-pill" id="btnHrCompute" onclick="setHourlyMode('compute')">Tiempo Proc.</button>
             </div>
           </div>
-          <div class="chart-box" style="height:260px;">
+          <div class="chart-box" style="height:310px;">
             <canvas id="hourlyChart"></canvas>
-          </div>
-          <div class="peak-valley-duo">
-            <div>
-              <div style="font-size:13px;font-weight:800;color:var(--tu-orange);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:7px;">Horas en las que MÁS se usa</div>
-              <div class="hours-rank-list" id="peakHoursList"></div>
-            </div>
-            <div>
-              <div style="font-size:13px;font-weight:800;color:var(--tu-green);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:7px;">Horas en las que MENOS se usa</div>
-              <div class="hours-rank-list" id="valleyHoursList"></div>
-            </div>
           </div>
         </div>
       </div>
 
-      <!-- FILA 2: Desglose por Categoría de Vantage -->
+      <!-- LÍNEA 4: RESUMEN POR CATEGORÍA DE VANTAGE -->
       <div class="two-col-balanced">
         <div class="panel">
           <div class="panel-hdr">
             <div class="panel-title-grp">
               <h2 class="panel-title">Demanda por Categoría</h2>
-              <div class="panel-subtitle" id="catChartSubtitle">Participación de tiempo de procesamiento y volumen de trabajos por categoría configurada en Vantage</div>
+              <div class="panel-subtitle" id="catChartSubtitle">Participación por categoría configurada en Vantage</div>
             </div>
             <div class="pill-group">
               <button type="button" class="filter-pill active" id="btnCatCompute" onclick="setCatChartMode('compute')">Tiempo Procesamiento</button>
               <button type="button" class="filter-pill" id="btnCatJobs" onclick="setCatChartMode('jobs')">Volumen Jobs</button>
             </div>
           </div>
-          <div class="chart-box" style="height:340px;">
+          <div class="chart-box" style="height:320px;">
             <canvas id="categoryChart"></canvas>
           </div>
         </div>
@@ -2125,7 +1935,7 @@
             </div>
             <span class="mini-chip cyan" id="catTotalBadge">0 categorías</span>
           </div>
-          <div class="table-container" style="max-height:340px;overflow-y:auto;">
+          <div class="table-container" style="max-height:320px;overflow-y:auto;">
             <table class="tu-table stack-mobile">
               <thead>
                 <tr>
@@ -2142,50 +1952,44 @@
         </div>
       </div>
 
-      <!-- FILA 3: Mapa de Calor Semanal 7x24 -->
-      <div class="panel">
-        <div class="panel-hdr">
-          <div class="panel-title-grp">
-            <h2 class="panel-title" id="heatmapPanelTitle">Mapa de Calor Semanal (Día × Hora CDMX)</h2>
-            <div class="panel-subtitle">Volumen acumulado de jobs por día de la semana y franja horaria (cifra exacta impresa en cada celda)</div>
-          </div>
-          <div class="hm-legend">
-            <span class="hm-swatch"><span class="hm-box" style="background:#15181F;"></span> Valle / Bajo</span>
-            <span class="hm-swatch"><span class="hm-box" style="background:rgba(56,189,248,0.34);"></span> Moderado</span>
-            <span class="hm-swatch"><span class="hm-box" style="background:rgba(255,200,10,0.42);"></span> Alto</span>
-            <span class="hm-swatch"><span class="hm-box" style="background:rgba(255,89,0,0.78);"></span> Hora Pico</span>
-          </div>
-        </div>
-        <div class="heatmap-scroll">
-          <table class="heatmap-table" id="heatmapTable" aria-label="Mapa de calor semanal por hora"></table>
-        </div>
-      </div>
-
-      <!-- FILA 4: Tendencia Diaria + Reparto Operativo entre los 4 Nodos -->
-      <div class="equal-col">
-        <div class="panel">
-          <div class="panel-hdr">
-            <div class="panel-title-grp">
-              <h2 class="panel-title">Tendencia Diaria de Procesamiento (Últimos 30 días)</h2>
-              <div class="panel-subtitle">Jobs completados (azul), fallidos (rojo) y tiempo de procesamiento (línea amarilla)</div>
+      <!-- DIVULGACIÓN PROGRESIVA: MAPA DE CALOR SEMANAL 7x24 Y TENDENCIA DIARIA 30D -->
+      <details class="progressive-history" id="deepHistoryDetails" ontoggle="if(this.open && APP_DATA) setTimeout(renderDailyChart, 40);">
+        <summary>
+          <span>Explorar Mapa de Calor Semanal (7×24) y Tendencia Diaria de 30 Días</span>
+          <span class="mini-chip cyan">Expandir detalle histórico</span>
+        </summary>
+        <div class="progressive-body">
+          <div>
+            <div class="panel-hdr" style="margin-bottom:10px;">
+              <div class="panel-title-grp">
+                <h2 class="panel-title" id="heatmapPanelTitle">Mapa de Calor Semanal (Día × Hora CDMX)</h2>
+                <div class="panel-subtitle">Volumen acumulado de jobs por día de la semana y franja horaria</div>
+              </div>
+              <div class="hm-legend">
+                <span class="hm-swatch"><span class="hm-box" style="background:#15181F;"></span> Valle / Bajo</span>
+                <span class="hm-swatch"><span class="hm-box" style="background:rgba(56,189,248,0.34);"></span> Moderado</span>
+                <span class="hm-swatch"><span class="hm-box" style="background:rgba(255,200,10,0.42);"></span> Alto</span>
+                <span class="hm-swatch"><span class="hm-box" style="background:rgba(255,89,0,0.78);"></span> Hora Pico</span>
+              </div>
+            </div>
+            <div class="heatmap-scroll">
+              <table class="heatmap-table" id="heatmapTable" aria-label="Mapa de calor semanal por hora"></table>
             </div>
           </div>
-          <div class="chart-box" style="height:265px;">
-            <canvas id="dailyChart"></canvas>
-          </div>
-        </div>
 
-        <div class="panel">
-          <div class="panel-hdr">
-            <div class="panel-title-grp">
-              <h2 class="panel-title">Reparto de Carga entre los 4 Nodos de Procesamiento</h2>
-              <div class="panel-subtitle" id="opNodesSubtitle">Participación de horas de procesamiento por equipo en el periodo elegido</div>
+          <div>
+            <div class="panel-hdr" style="margin-bottom:10px;">
+              <div class="panel-title-grp">
+                <h2 class="panel-title">Tendencia Diaria de Procesamiento (Últimos 30 días)</h2>
+                <div class="panel-subtitle">Jobs completados (azul), fallidos (rojo) y tiempo de procesamiento (línea amarilla)</div>
+              </div>
             </div>
-            <button type="button" class="btn hdr-btn btn-method-slate" style="min-height:34px;padding:5px 11px;font-size:13px;" onclick="setScope('eng')">Detalle técnico</button>
+            <div class="chart-box" style="height:260px;">
+              <canvas id="dailyChart"></canvas>
+            </div>
           </div>
-          <div class="op-node-bars" id="opNodesLoadList"></div>
         </div>
-      </div>
+      </details>
     </section>
 
     <!-- =========================================================================
@@ -2640,7 +2444,7 @@
     let ACTIVE_TAB = 'op-overview';
     let TIME_WIN = '30d'; // '24h' | '7d' | '30d'
     let HOURLY_MODE = 'jobs';
-    let TOP_WF_MODE = 'jobs'; // 'jobs' | 'compute'
+    let TOP_WF_MODE = 'compute'; // 'compute' | 'jobs'
     let CAT_CHART_MODE = 'compute';
     let WF_FILTER = 'all';
     let WF_SORT_COL = 'jobs_30d';
@@ -2784,7 +2588,8 @@
         if (tabId === 'op-overview') {
           renderHourlyChart();
           renderCategoryChart();
-          renderDailyChart();
+          const det = document.getElementById('deepHistoryDetails');
+          if (det && det.open) renderDailyChart();
           pollSnmpOnce();
         } else if (tabId === 'eng-nodes') {
           renderNodeChart();
@@ -2797,7 +2602,7 @@
 
     function setTimeWindow(winKey) {
       TIME_WIN = winKey;
-      document.querySelectorAll('.win-btn').forEach(b => {
+      document.querySelectorAll('.win-btn, .win-btn-inline').forEach(b => {
         b.classList.toggle('active', b.dataset.win === winKey);
       });
       if (APP_DATA) {
@@ -2961,74 +2766,22 @@
        RENDERIZADO ÁMBITO 1: OPERACIÓN & WORKFLOWS
        ========================================================================= */
     function renderOpOverview() {
-      const s = APP_DATA.summary || {};
       const win = getActiveWindowObj();
       const wLbl = winLabelShort();
-
-      // KPI 1: Jobs en ventana elegida
-      document.getElementById('kpiOpJobsLbl').textContent = `Trabajos Procesados (${wLbl})`;
-      document.getElementById('kpiOpJobsVal').textContent = fmtNum(win.total_jobs || 0);
-      document.getElementById('kpiOpJobsSub').innerHTML =
-        `<span class="mini-chip green">${win.success_rate_pct ?? 100}% éxito</span><span class="mini-chip cyan">${fmtNum(win.compute_hours || 0)} h proc.</span>`;
-
-      // KPI 2 & 3: Pico y Valle en ventana elegida
-      const p0 = (win.peak_hours || [])[0];
-      const pRest = (win.peak_hours || []).slice(1).map(x => x.label).join(', ');
-      document.getElementById('kpiOpPeakLbl').textContent = `Horas de Mayor Uso (${wLbl})`;
-      document.getElementById('kpiOpPeakVal').textContent = p0 ? p0.range_label : '--:--';
-      document.getElementById('kpiOpPeakSub').innerHTML = p0
-        ? `<span class="mini-chip orange">${fmtNum(p0.total_jobs)} jobs</span><span>Sigue: ${esc(pRest)}</span>`
-        : '--';
-
-      const v0 = (win.valley_hours || [])[0];
-      const vRest = (win.valley_hours || []).slice(1).map(x => x.label).join(', ');
-      document.getElementById('kpiOpValleyLbl').textContent = `Horas de Menor Uso (${wLbl})`;
-      document.getElementById('kpiOpValleyVal').textContent = v0 ? v0.range_label : '--:--';
-      document.getElementById('kpiOpValleySub').innerHTML = v0
-        ? `<span class="mini-chip green">${v0.avg_daily_jobs} jobs/día</span><span>Sigue: ${esc(vRest)}</span>`
-        : '--';
-
-      // KPI 4: Categoría con mayor tiempo de procesamiento en ventana elegida
       const cats = getSortedCategoriesForWindow();
-      const topCat = cats[0];
-      document.getElementById('kpiOpCatLbl').textContent = `Categoría Líder en Tiempo (${wLbl})`;
-      if (topCat) {
-        const cHrs = getCatField(topCat, 'compute_hours');
-        const cShare = getCatField(topCat, 'share_compute_pct');
-        const cJobs = getCatField(topCat, 'jobs');
-        document.getElementById('kpiOpCatVal').textContent = topCat.name;
-        document.getElementById('kpiOpCatSub').innerHTML =
-          `<span class="mini-chip yellow">${cShare}% del tiempo (${fmtNum(cHrs)} h)</span><span>${fmtNum(cJobs)} jobs</span>`;
-        document.getElementById('kpiTopCatCard').onclick = () => openWorkflowFilter('all', topCat.name);
-      } else {
-        document.getElementById('kpiOpCatVal').textContent = '--';
-        document.getElementById('kpiOpCatSub').textContent = '--';
-      }
-
-      // KPI 5: Workflows en operación
-      document.getElementById('kpiOpWfActiveVal').textContent = `${s.workflows_recent_7d || 0} activos <=7d`;
-      document.getElementById('kpiOpWfActiveSub').innerHTML =
-        `<span class="mini-chip cyan">${s.workflows_active_30d || 0} usados en 30d</span><span>${s.workflows_online || 0} Online de ${s.workflows_total || 0}</span>`;
-
-      // KPI 6: Online sin uso (Candidatos a apagar)
-      const onUn30 = s.workflows_online_unused_30d || 0;
-      const onUn90 = s.workflows_online_unused_90d || 0;
-      document.getElementById('kpiOpOnlineUnusedVal').textContent = `${onUn30} encendidos`;
-      document.getElementById('kpiOpOnlineUnusedSub').innerHTML =
-        `<span class="mini-chip magenta">&gt;90d: ${onUn90}</span><span class="mini-chip yellow">Total inactivos &gt;30d: ${s.workflows_unused_30d || 0}</span>`;
 
       renderHeroLiveNodeCards();
-      renderCompactTop5AndVitals();
-      renderPeakValleyLists(win, wLbl);
+      renderMiniKpiStrip(win, wLbl);
+      updateHourlyHeader(win, wLbl);
       renderCategoriesSection(cats, wLbl);
       renderHeatmap(win, wLbl);
-      renderOpNodesBars(wLbl);
       renderTopWorkflowsMini(wLbl);
 
       if (ACTIVE_TAB === 'op-overview') {
         renderHourlyChart();
         renderCategoryChart();
-        renderDailyChart();
+        const det = document.getElementById('deepHistoryDetails');
+        if (det && det.open) renderDailyChart();
       }
     }
 
@@ -3132,6 +2885,13 @@
       return pct >= 80 ? 'crit' : (pct >= 35 ? 'orange' : (pct >= 3 ? 'cyan' : ''));
     }
 
+    function fmtBwShort(mbps) {
+      const v = Number(mbps || 0);
+      if (v >= 1000) return `${(v / 1000).toFixed(2)}G`;
+      if (v >= 10) return `${Math.round(v)}M`;
+      return `${v.toFixed(1)}M`;
+    }
+
     function renderHeroLiveNodeCards() {
       const box = document.getElementById('heroLiveNodesGrid');
       if (!box || !APP_DATA) return;
@@ -3147,82 +2907,66 @@
         const acc = accents[idx % accents.length];
         const svcTxt = st.svcsStopped.length > 0
           ? `<span style="color:#FCA5A5;">Alerta Svc (${st.svcsOk}/${st.svcsTot})</span>`
-          : `<span>Svcs ${st.svcsOk}/${st.svcsTot} OK</span>`;
+          : `<span>${st.svcsOk}/${st.svcsTot} svcs OK</span>`;
 
         return `
           <article class="hero-node-card tu-spotlight ${st.isUp ? '' : 'offline'}" data-hero-ip="${esc(n.ip)}" style="--node-accent:${acc};">
             <div class="hero-node-hdr">
               <div>
                 <div class="hero-node-title">${esc(n.hostname)}</div>
-                <div class="hero-node-ip">${esc(n.ip)} · 10.9.20.0/24</div>
+                <div class="hero-node-ip">${esc(n.ip)}</div>
               </div>
               <span class="hero-live-pill ${st.isUp ? '' : 'down'}" data-hero="pill">
                 <span class="hero-live-dot" aria-hidden="true"></span>
-                <span data-hero="pill-txt">${st.isUp ? (st.snmpUp ? 'VIVO 5s' : 'ONLINE') : 'OFFLINE'}</span>
+                <span data-hero="pill-txt">${st.isUp ? (st.snmpUp ? 'VIVO' : 'ONLINE') : 'OFFLINE'}</span>
               </span>
             </div>
 
             <div class="hero-metrics-stack">
-              <div class="hero-metric-row">
+              <div class="hero-metric-line" title="${st.threads} hilos lógicos · Pico hilo: ${st.cpuPeak}%">
                 <div class="hero-metric-top">
-                  <span class="hero-metric-lbl">CPU en Uso</span>
+                  <span class="hero-metric-lbl" data-hero="cpu-lbl">CPU <span>· pico ${st.cpuPeak}%</span></span>
                   <span class="hero-metric-val" data-hero="cpu-val">${st.cpuPct.toFixed(1)}%</span>
                 </div>
                 <div class="bar-track">
                   <div class="bar-fill ${cpuBarClass(st.cpuPct)}" data-hero="cpu-bar" style="width:${Math.min(100, st.cpuPct)}%;"></div>
                 </div>
-                <div class="hero-metric-sub">
-                  <span data-hero="cpu-threads">${st.threads} hilos lógicos</span>
-                  <span data-hero="cpu-peak">Pico hilo: ${st.cpuPeak}%</span>
-                </div>
               </div>
 
-              <div class="hero-metric-row">
+              <div class="hero-metric-line" title="Memoria física usada: ${st.ramUsed} GB de ${st.ramTotal} GB">
                 <div class="hero-metric-top">
-                  <span class="hero-metric-lbl">RAM en Uso</span>
+                  <span class="hero-metric-lbl" data-hero="ram-lbl">RAM <span>· ${Math.round(Number(st.ramUsed))}/${st.ramTotal} GB</span></span>
                   <span class="hero-metric-val" data-hero="ram-val">${st.ramPct.toFixed(1)}%</span>
                 </div>
                 <div class="bar-track">
                   <div class="bar-fill ${ramBarClass(st.ramPct)}" data-hero="ram-bar" style="width:${Math.min(100, st.ramPct)}%;"></div>
                 </div>
-                <div class="hero-metric-sub">
-                  <span>Memoria física</span>
-                  <span data-hero="ram-gb">${st.ramUsed} / ${st.ramTotal} GB</span>
-                </div>
               </div>
 
-              <div class="hero-metric-row">
+              <div class="hero-metric-line" title="${esc(st.gpuSubLeft)} · ${esc(st.gpuSubRight)}">
                 <div class="hero-metric-top">
-                  <span class="hero-metric-lbl">GPU en Uso</span>
+                  <span class="hero-metric-lbl" data-hero="gpu-lbl">GPU <span>· ${esc(st.gpuSubLeft)}</span></span>
                   <span class="hero-metric-val" data-hero="gpu-val">${st.gpuPct.toFixed(1)}%</span>
                 </div>
                 <div class="bar-track">
                   <div class="bar-fill ${gpuBarClass(st.gpuPct)}" data-hero="gpu-bar" style="width:${Math.min(100, st.gpuPct)}%;"></div>
                 </div>
-                <div class="hero-metric-sub">
-                  <span data-hero="gpu-left">${esc(st.gpuSubLeft)}</span>
-                  <span data-hero="gpu-right">${esc(st.gpuSubRight)}</span>
-                </div>
               </div>
 
-              <div class="hero-metric-row">
+              <div class="hero-metric-line" title="Subred 10.9.20.0/24 (${esc(st.spdLbl)}): ${st.netPct.toFixed(1)}% de ocupación">
                 <div class="hero-metric-top">
-                  <span class="hero-metric-lbl">Red 10.9.20.0/24 (${esc(st.spdLbl)})</span>
-                  <span class="hero-metric-val" data-hero="net-val">${st.netPct.toFixed(1)}%</span>
+                  <span class="hero-metric-lbl">10.9.20.0/24 <span>· ${esc(st.spdLbl)}</span></span>
+                  <span class="hero-metric-val" data-hero="net-val"><span style="color:#7DD3FC;">RX ${fmtBwShort(st.rx20)}</span> · <span style="color:#FDBA74;">TX ${fmtBwShort(st.tx20)}</span></span>
                 </div>
                 <div class="bar-track">
                   <div class="bar-fill ${netBarClass(st.netPct)}" data-hero="net-bar" style="width:${Math.max(st.rx20 + st.tx20 > 0.5 ? 2 : 0, Math.min(100, st.netPct))}%;"></div>
-                </div>
-                <div class="hero-metric-sub">
-                  <span data-hero="net-rx" style="color:#7DD3FC;">RX ${fmtBw(st.rx20)}</span>
-                  <span data-hero="net-tx" style="color:#FDBA74;">TX ${fmtBw(st.tx20)}</span>
                 </div>
               </div>
             </div>
 
             <div class="hero-node-foot">
-              <span data-hero="foot-svcs">${svcTxt} · ${st.sessions} ses. · 24h: ${st.hours24} h</span>
-              <button type="button" class="hero-foot-link" onclick="setScope('eng')">Ver nodo</button>
+              <span data-hero="foot-svcs">${svcTxt} · ${st.sessions} ses.</span>
+              <button type="button" class="hero-foot-link" onclick="setScope('eng')">Detalle</button>
             </div>
           </article>
         `;
@@ -3245,187 +2989,91 @@
         const pill = card.querySelector('[data-hero="pill"]');
         const pillTxt = card.querySelector('[data-hero="pill-txt"]');
         if (pill) pill.className = 'hero-live-pill' + (st.isUp ? '' : ' down');
-        if (pillTxt) pillTxt.textContent = st.isUp ? (st.snmpUp ? 'VIVO 5s' : 'ONLINE') : 'OFFLINE';
+        if (pillTxt) pillTxt.textContent = st.isUp ? (st.snmpUp ? 'VIVO' : 'ONLINE') : 'OFFLINE';
 
+        const cLbl = card.querySelector('[data-hero="cpu-lbl"]');
         const cVal = card.querySelector('[data-hero="cpu-val"]');
         const cBar = card.querySelector('[data-hero="cpu-bar"]');
-        const cPk = card.querySelector('[data-hero="cpu-peak"]');
+        if (cLbl) cLbl.innerHTML = `CPU <span>· pico ${st.cpuPeak}%</span>`;
         if (cVal) cVal.textContent = `${st.cpuPct.toFixed(1)}%`;
         if (cBar) {
           cBar.style.width = `${Math.min(100, st.cpuPct)}%`;
           cBar.className = 'bar-fill ' + cpuBarClass(st.cpuPct);
         }
-        if (cPk) cPk.textContent = `Pico hilo: ${st.cpuPeak}%`;
 
+        const rLbl = card.querySelector('[data-hero="ram-lbl"]');
         const rVal = card.querySelector('[data-hero="ram-val"]');
         const rBar = card.querySelector('[data-hero="ram-bar"]');
-        const rGb = card.querySelector('[data-hero="ram-gb"]');
+        if (rLbl) rLbl.innerHTML = `RAM <span>· ${Math.round(Number(st.ramUsed))}/${st.ramTotal} GB</span>`;
         if (rVal) rVal.textContent = `${st.ramPct.toFixed(1)}%`;
         if (rBar) {
           rBar.style.width = `${Math.min(100, st.ramPct)}%`;
           rBar.className = 'bar-fill ' + ramBarClass(st.ramPct);
         }
-        if (rGb) rGb.textContent = `${st.ramUsed} / ${st.ramTotal} GB`;
 
+        const gLbl = card.querySelector('[data-hero="gpu-lbl"]');
         const gVal = card.querySelector('[data-hero="gpu-val"]');
         const gBar = card.querySelector('[data-hero="gpu-bar"]');
-        const gL = card.querySelector('[data-hero="gpu-left"]');
-        const gR = card.querySelector('[data-hero="gpu-right"]');
+        if (gLbl) gLbl.innerHTML = `GPU <span>· ${esc(st.gpuSubLeft)}</span>`;
         if (gVal) gVal.textContent = `${st.gpuPct.toFixed(1)}%`;
         if (gBar) {
           gBar.style.width = `${Math.min(100, st.gpuPct)}%`;
           gBar.className = 'bar-fill ' + gpuBarClass(st.gpuPct);
         }
-        if (gL) gL.textContent = st.gpuSubLeft;
-        if (gR) gR.textContent = st.gpuSubRight;
 
         const nVal = card.querySelector('[data-hero="net-val"]');
         const nBar = card.querySelector('[data-hero="net-bar"]');
-        const nRx = card.querySelector('[data-hero="net-rx"]');
-        const nTx = card.querySelector('[data-hero="net-tx"]');
-        if (nVal) nVal.textContent = `${st.netPct.toFixed(1)}%`;
+        if (nVal) nVal.innerHTML = `<span style="color:#7DD3FC;">RX ${fmtBwShort(st.rx20)}</span> · <span style="color:#FDBA74;">TX ${fmtBwShort(st.tx20)}</span>`;
         if (nBar) {
           nBar.style.width = `${Math.max(st.rx20 + st.tx20 > 0.5 ? 2 : 0, Math.min(100, st.netPct))}%`;
           nBar.className = 'bar-fill ' + netBarClass(st.netPct);
         }
-        if (nRx) nRx.textContent = `RX ${fmtBw(st.rx20)}`;
-        if (nTx) nTx.textContent = `TX ${fmtBw(st.tx20)}`;
 
         const fSvcs = card.querySelector('[data-hero="foot-svcs"]');
         if (fSvcs) {
           const svcTxt = st.svcsStopped.length > 0
             ? `<span style="color:#FCA5A5;">Alerta Svc (${st.svcsOk}/${st.svcsTot})</span>`
-            : `<span>Svcs ${st.svcsOk}/${st.svcsTot} OK</span>`;
-          fSvcs.innerHTML = `${svcTxt} · ${st.sessions} ses. · 24h: ${st.hours24} h`;
+            : `<span>${st.svcsOk}/${st.svcsTot} svcs OK</span>`;
+          fSvcs.innerHTML = `${svcTxt} · ${st.sessions} ses.`;
         }
       });
     }
 
-    function renderCompactTop5Window(listId, subId, cField, jField, fField, winObj) {
-      const box = document.getElementById(listId);
-      const subEl = document.getElementById(subId);
-      if (!box || !APP_DATA) return;
-
-      const totJobs = (winObj && winObj.total_jobs != null)
-        ? winObj.total_jobs
-        : (APP_DATA.workflows || []).reduce((acc, w) => acc + Number(w[jField] || 0), 0);
-      const totHrs = (winObj && winObj.compute_hours != null)
-        ? winObj.compute_hours
-        : +(APP_DATA.workflows || []).reduce((acc, w) => acc + Number(w[cField] || 0), 0).toFixed(1);
-
-      if (subEl) {
-        subEl.textContent = `Total: ${fmtNum(totJobs)} jobs · ${fmtNum(totHrs)} h proc.`;
-      }
-
-      const top5 = (APP_DATA.workflows || [])
-        .filter(w => Number(w[cField] || 0) > 0 || Number(w[jField] || 0) > 0)
-        .sort((a, b) => (Number(b[cField] || 0) - Number(a[cField] || 0)) || (Number(b[jField] || 0) - Number(a[jField] || 0)))
-        .slice(0, 5);
-
-      if (!top5.length) {
-        box.innerHTML = `<div style="color:var(--text-muted);font-size:13px;padding:12px 4px;">Sin carga procesada en esta ventana.</div>`;
-        return;
-      }
-
-      const maxVal = Math.max(0.01, ...top5.map(w => Number(w[cField] || 0) || (Number(w[jField] || 0) * 0.01)));
-      box.innerHTML = top5.map((w, idx) => {
-        const hrs = Number(w[cField] || 0);
-        const jobs = Number(w[jField] || 0);
-        const fails = Number(w[fField] || 0);
-        const metricRef = hrs || (jobs * 0.01);
-        const pct = Math.max(6, Math.min(100, Math.round((metricRef / maxVal) * 100)));
-        const failTag = fails > 0 ? ` · <span style="color:#FCA5A5;">${fails} fallos</span>` : '';
-        return `
-          <div class="top5-mini-row" role="button" tabindex="0" onclick="openWfModal('${esc(w.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openWfModal('${esc(w.id)}');}" title="${esc(w.name)} (${esc(w.category)}) — ${fmtProcLoad(hrs)} · ${fmtNum(jobs)} jobs">
-            <div class="top5-mini-top">
-              <span class="top5-mini-rank ${idx === 0 ? 'top1' : ''}">#${idx + 1}</span>
-              <span class="top5-mini-name">${esc(w.name)}</span>
-              <span class="top5-mini-val">${fmtProcLoad(hrs)}</span>
-            </div>
-            <div class="top5-bar"><div class="top5-bar-fill" style="width:${pct}%;"></div></div>
-            <div class="top5-mini-meta">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(w.category)}</span>
-              <span class="mono">${fmtNum(jobs)} jobs${failTag}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderCompactTop5AndVitals() {
+    function renderMiniKpiStrip(win, wLbl) {
       if (!APP_DATA) return;
       const s = APP_DATA.summary || {};
-      const tw = APP_DATA.time_windows || {};
-      const w24 = tw['24h'] || {};
-      const w7 = tw['7d'] || {};
-      const w30 = tw['30d'] || {};
-
-      renderCompactTop5Window('top5List24h', 'top5Sub24h', 'compute_hours_24h', 'jobs_24h', 'failed_24h', w24);
-      renderCompactTop5Window('top5List7d', 'top5Sub7d', 'compute_hours_7d', 'jobs_7d', 'failed_7d', w7);
-      renderCompactTop5Window('top5List30d', 'top5Sub30d', 'compute_hours_30d', 'jobs_30d', 'failed_30d', w30);
-
+      const w24 = (APP_DATA.time_windows || {})['24h'] || {};
       const activeJobs = ((APP_DATA.jobs || {}).active || []).length;
-      const totSess = (APP_DATA.nodes || []).filter(n => !n.is_db).reduce((a, n) => a + (n.active_sessions || 0), 0);
       const sr24 = w24.success_rate_pct ?? 100;
       const fail24 = s.failed_24h ?? w24.failed_jobs ?? 0;
-      const fail30 = s.failed_30d ?? w30.failed_jobs ?? 0;
-
-      const nonCoreSvcs = (((APP_DATA.service_stats || {}).by_service) || []).filter(sv => !sv.is_core);
-      const topSvc = nonCoreSvcs.slice().sort((a, b) => (b.hours_24h - a.hours_24h) || (b.hours_30d - a.hours_30d))[0];
-      const peak0 = ((w30.peak_hours || s.peak_hours || [])[0]);
-      const valley0 = ((w30.valley_hours || s.valley_hours || [])[0]);
-
       const net20Rx = SNMP_DATA ? Number(SNMP_DATA.cluster_10_9_20_rx_mbps || 0) : 0;
       const net20Tx = SNMP_DATA ? Number(SNMP_DATA.cluster_10_9_20_tx_mbps || 0) : 0;
-      const subHdr = document.getElementById('vitalsSubHdr');
-      if (subHdr) {
-        subHdr.textContent = `Red 10.9.20.0/24 total: RX ${fmtBw(net20Rx)} · TX ${fmtBw(net20Tx)}`;
-      }
 
-      const vitalsBox = document.getElementById('opVitalsCompactList');
-      if (!vitalsBox) return;
+      document.getElementById('mkQueueVal').textContent = `${activeJobs} activos · ${sr24}% éxito`;
+      document.getElementById('mkQueueSub').textContent =
+        `24h: ${fail24} fallos · Red 10.9.20: RX ${fmtBwShort(net20Rx)} / TX ${fmtBwShort(net20Tx)}`;
+      document.getElementById('miniKpiQueueCard').style.setProperty(
+        '--mk-accent',
+        fail24 > 10 ? '#F52D1F' : (activeJobs > 0 ? '#FF5900' : '#3FB950')
+      );
 
-      vitalsBox.innerHTML = `
-        <div class="vital-mini-item" role="button" tabindex="0" onclick="switchTab('op-jobs')" onkeydown="if(event.key==='Enter')switchTab('op-jobs')">
-          <div>
-            <div class="vital-mini-lbl">Cola en Vivo &amp; Sesiones</div>
-            <div class="vital-mini-sub">${totSess} sesiones activas · ${s.watchers_active || 0} watchers</div>
-          </div>
-          <span class="mini-chip ${activeJobs > 0 ? 'orange' : 'green'}">${activeJobs} en curso</span>
-        </div>
+      document.getElementById('mkLoadLbl').textContent = `Carga Procesada (${wLbl})`;
+      document.getElementById('mkLoadVal').textContent = `${fmtNum(win.total_jobs || 0)} jobs`;
+      document.getElementById('mkLoadSub').textContent = `${fmtNum(win.compute_hours || 0)} h de tiempo de procesamiento`;
 
-        <div class="vital-mini-item" role="button" tabindex="0" onclick="switchTab('op-jobs')" onkeydown="if(event.key==='Enter')switchTab('op-jobs')">
-          <div>
-            <div class="vital-mini-lbl">Éxito y Trabajos Fallidos</div>
-            <div class="vital-mini-sub">24h: ${fail24} fallos · 30d: ${fmtNum(fail30)} fallos</div>
-          </div>
-          <span class="mini-chip ${sr24 >= 97 ? 'green' : (sr24 >= 90 ? 'yellow' : 'red')}">${sr24}% éxito</span>
-        </div>
+      const p0 = (win.peak_hours || [])[0];
+      const v0 = (win.valley_hours || [])[0];
+      const nonCoreSvcs = (((APP_DATA.service_stats || {}).by_service) || []).filter(sv => !sv.is_core);
+      const topSvc = nonCoreSvcs[0];
+      document.getElementById('mkHoursLbl').textContent = `Pico vs. Valle (${wLbl})`;
+      document.getElementById('mkHoursVal').textContent =
+        `${p0 ? p0.label : '--'} pico · ${v0 ? v0.label : '--'} valle`;
+      document.getElementById('mkHoursSub').textContent =
+        `Servicio líder: ${topSvc ? topSvc.service_label.replace('Vantage ', '') : 'Transcode'}`;
 
-        <div class="vital-mini-item" role="button" tabindex="0" onclick="setScope('eng')" onkeydown="if(event.key==='Enter')setScope('eng')">
-          <div style="min-width:0;">
-            <div class="vital-mini-lbl">Servicio Más Demandado</div>
-            <div class="vital-mini-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${topSvc ? esc(topSvc.service_label) : 'Vantage Transcode'} (24h: ${topSvc ? topSvc.hours_24h : 0} h)</div>
-          </div>
-          <span class="mini-chip cyan">${topSvc ? topSvc.hours_30d : 0} h / 30d</span>
-        </div>
-
-        <div class="vital-mini-item" role="button" tabindex="0" onclick="document.getElementById('hourlyChart').scrollIntoView({behavior:'smooth'})" onkeydown="if(event.key==='Enter')document.getElementById('hourlyChart').scrollIntoView({behavior:'smooth'})">
-          <div>
-            <div class="vital-mini-lbl">Hora Pico vs. Ventana Valle</div>
-            <div class="vital-mini-sub">Pico ${peak0 ? esc(peak0.label) : '--'} · Valle ${valley0 ? esc(valley0.label) : '--'}</div>
-          </div>
-          <span class="mini-chip orange">${peak0 ? fmtNum(peak0.total_jobs) + ' jobs' : '--'}</span>
-        </div>
-
-        <div class="vital-mini-item" role="button" tabindex="0" onclick="openWorkflowFilter('online_unused_30d')" onkeydown="if(event.key==='Enter')openWorkflowFilter('online_unused_30d')">
-          <div>
-            <div class="vital-mini-lbl">Higiene de Workflows &amp; SOA</div>
-            <div class="vital-mini-sub">${s.workflows_recent_7d || 0} activos &lt;=7d · SOA ${s.soa_services_online || 0}/${s.soa_services_total || 76}</div>
-          </div>
-          <span class="mini-chip magenta">${s.workflows_online_unused_30d || 0} sin uso</span>
-        </div>
-      `;
+      document.getElementById('mkUnusedVal').textContent = `${s.workflows_online_unused_30d || 0} Online sin uso`;
+      document.getElementById('mkUnusedSub').textContent =
+        `${s.workflows_recent_7d || 0} activos <=7d · ${s.workflows_total || 0} totales · SOA ${s.soa_services_online || 0}/${s.soa_services_total || 76}`;
     }
 
     function getCatField(c, base) {
@@ -3547,32 +3195,12 @@
       });
     }
 
-    function renderPeakValleyLists(win, wLbl) {
+    function updateHourlyHeader(win, wLbl) {
       document.getElementById('hourlyPanelTitle').textContent = `Curva de Uso por Hora (${wLbl} · CST)`;
-      document.getElementById('peakValleySubtitle').textContent = `Naranja marca las 3 horas pico; verde indica las 3 ventanas valle (${wLbl})`;
-
-      const peaks = win.peak_hours || [];
-      const valleys = win.valley_hours || [];
-
-      document.getElementById('peakHoursList').innerHTML = peaks.map((h, i) => `
-        <div class="hour-rank-item peak">
-          <div>
-            <div class="hour-time">#${i + 1} · ${esc(h.range_label)}</div>
-            <div style="font-size:13px;color:var(--text-muted);">${h.avg_daily_jobs} jobs/día · ${h.compute_hours} h</div>
-          </div>
-          <span class="mini-chip orange">${fmtNum(h.total_jobs)} jobs</span>
-        </div>
-      `).join('');
-
-      document.getElementById('valleyHoursList').innerHTML = valleys.map((h, i) => `
-        <div class="hour-rank-item valley">
-          <div>
-            <div class="hour-time">#${i + 1} · ${esc(h.range_label)}</div>
-            <div style="font-size:13px;color:var(--text-muted);">${h.avg_daily_jobs} jobs/día · ${h.compute_hours} h</div>
-          </div>
-          <span class="mini-chip green">${fmtNum(h.total_jobs)} jobs</span>
-        </div>
-      `).join('');
+      const pTop = (win.peak_hours || []).map(x => x.label).join(', ');
+      const vTop = (win.valley_hours || []).map(x => x.label).join(', ');
+      document.getElementById('peakValleySubtitle').textContent =
+        pTop ? `Picos: ${pTop} · Valles: ${vTop}` : `Naranja marca horas pico; verde indica ventanas valle`;
     }
 
     function setHourlyMode(mode) {
@@ -3743,38 +3371,6 @@
       return { hours: n.compute_hours_30d || 0, actions: n.actions_30d || 0, share: n.cluster_share_pct || 0 };
     }
 
-    function renderOpNodesBars(wLbl) {
-      document.getElementById('opNodesSubtitle').textContent = `Distribución del procesamiento entre los 4 nodos en ${wLbl}`;
-      const procNodes = (APP_DATA.nodes || []).filter(n => !n.is_db);
-      let maxShare = 1;
-      procNodes.forEach(n => {
-        const sh = getNodeWindowMetrics(n).share;
-        if (sh > maxShare) maxShare = sh;
-      });
-
-      document.getElementById('opNodesLoadList').innerHTML = procNodes.map(n => {
-        const m = getNodeWindowMetrics(n);
-        const isTop = m.share === maxShare && m.hours > 0;
-        return `
-          <div class="op-node-row">
-            <div class="op-node-top">
-              <div>
-                <strong>${esc(n.hostname)}</strong>
-                <span style="color:var(--text-muted);font-size:13px;margin-left:6px;">${n.online ? 'Disponible' : 'Fuera de línea'} · ${n.active_sessions || 0} sesiones</span>
-              </div>
-              <div class="mono" style="display:flex;gap:8px;align-items:center;">
-                <strong>${m.hours} h</strong>
-                <span class="mini-chip ${isTop ? 'orange' : 'cyan'}">${m.share}%</span>
-              </div>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill ${isTop ? 'orange' : 'cyan'}" style="width:${Math.min(100, m.share * 2.4)}%;"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
     function setTopWfMode(mode) {
       TOP_WF_MODE = mode;
       document.getElementById('btnTopWfJobs').classList.toggle('active', mode === 'jobs');
@@ -3785,7 +3381,7 @@
     function renderTopWorkflowsMini(wLbl) {
       const byJobs = TOP_WF_MODE === 'jobs';
       document.getElementById('topWfPanelTitle').textContent =
-        byJobs ? `Top 10 Workflows con Más Trabajos (${wLbl})` : `Top 10 Workflows con Mayor Tiempo de Procesamiento (${wLbl})`;
+        byJobs ? `Top 5 Workflows por Volumen (${wLbl})` : `Top 5 Workflows con Mayor Carga (${wLbl})`;
 
       const jField = TIME_WIN === '24h' ? 'jobs_24h' : (TIME_WIN === '7d' ? 'jobs_7d' : 'jobs_30d');
       const cField = TIME_WIN === '24h' ? 'compute_hours_24h' : (TIME_WIN === '7d' ? 'compute_hours_7d' : 'compute_hours_30d');
@@ -3796,7 +3392,7 @@
           ? (((b[jField] || 0) - (a[jField] || 0)) || ((b[cField] || 0) - (a[cField] || 0)))
           : (((b[cField] || 0) - (a[cField] || 0)) || ((b[jField] || 0) - (a[jField] || 0)))
         )
-        .slice(0, 10);
+        .slice(0, 5);
 
       const box = document.getElementById('top10WorkflowsList');
       if (!top.length) {
@@ -3804,12 +3400,12 @@
         return;
       }
 
-      const maxMetric = Math.max(1, ...top.map(w => byJobs ? (w[jField] || 0) : (w[cField] || 0)));
+      const maxMetric = Math.max(0.01, ...top.map(w => byJobs ? (w[jField] || 0) : (w[cField] || 0) || ((w[jField] || 0) * 0.01)));
 
       box.innerHTML = top.map((w, idx) => {
         const rankNum = String(idx + 1).padStart(2, '0');
-        const metricVal = byJobs ? (w[jField] || 0) : (w[cField] || 0);
-        const pct = Math.max(4, Math.round((metricVal / maxMetric) * 100));
+        const metricVal = byJobs ? (w[jField] || 0) : ((w[cField] || 0) || ((w[jField] || 0) * 0.01));
+        const pct = Math.max(5, Math.min(100, Math.round((metricVal / maxMetric) * 100)));
         const sr = w.success_rate_pct ?? 100;
         const srCls = sr >= 95 ? 'green' : (sr >= 80 ? 'yellow' : 'red');
         return `
@@ -3826,10 +3422,10 @@
             </div>
             <div class="top10-stats">
               <div class="mono" style="font-size:14px;font-weight:800;color:var(--text);">
-                ${byJobs ? `${fmtNum(w[jField])} jobs` : `${w[cField]} h`}
+                ${byJobs ? `${fmtNum(w[jField])} jobs` : fmtProcLoad(w[cField])}
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
-                <span class="mono" style="font-size:13px;color:var(--text-muted);">${byJobs ? `${w[cField]} h` : `${fmtNum(w[jField])} jobs`}</span>
+                <span class="mono" style="font-size:13px;color:var(--text-muted);">${byJobs ? fmtProcLoad(w[cField]) : `${fmtNum(w[jField])} jobs`}</span>
                 <span class="mini-chip ${srCls}" style="padding:1px 6px;">${sr}%</span>
               </div>
             </div>
@@ -4433,11 +4029,16 @@
         }
       });
 
-      // Actualizar en tiempo real las 4 tarjetas principales de nodos (Línea 1) y el total de subred 10.9.20.0/24
+      // Actualizar en tiempo real las 4 tarjetas principales de nodos (Línea 1) y el resumen de red 10.9.20.0/24
       updateHeroLiveNodeCardsInPlace();
-      const subHdr = document.getElementById('vitalsSubHdr');
-      if (subHdr) {
-        subHdr.textContent = `Red 10.9.20.0/24 total: RX ${fmtBw(SNMP_DATA.cluster_10_9_20_rx_mbps || 0)} · TX ${fmtBw(SNMP_DATA.cluster_10_9_20_tx_mbps || 0)}`;
+      if (APP_DATA) {
+        const s = APP_DATA.summary || {};
+        const w24 = (APP_DATA.time_windows || {})['24h'] || {};
+        const fail24 = s.failed_24h ?? w24.failed_jobs ?? 0;
+        const mkSub = document.getElementById('mkQueueSub');
+        if (mkSub) {
+          mkSub.textContent = `24h: ${fail24} fallos · Red 10.9.20: RX ${fmtBwShort(SNMP_DATA.cluster_10_9_20_rx_mbps || 0)} / TX ${fmtBwShort(SNMP_DATA.cluster_10_9_20_tx_mbps || 0)}`;
+        }
       }
 
       if (ACTIVE_TAB === 'eng-nodes' && typeof Chart !== 'undefined') {
