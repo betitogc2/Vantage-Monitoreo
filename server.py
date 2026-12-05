@@ -24,6 +24,8 @@ from snmp_live import SnmpLivePoller
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PORTAL_INDEX_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "Master-Portal-Index"))
+if not os.path.isdir(PORTAL_INDEX_DIR) and os.path.isdir(r"C:\INDEX"):
+    PORTAL_INDEX_DIR = r"C:\INDEX"
 
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", 8100))
