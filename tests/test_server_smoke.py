@@ -43,10 +43,13 @@ class TestVantageMonitor(unittest.TestCase):
         self.assertNotIn("sso_widget.js", html, "Vantage Monitor es de acceso libre y no debe cargar sso_widget.js")
         for required_id in (
             "btnScopeOp", "btnScopeEng", "pane-op-overview", "pane-eng-nodes",
-            "heroLiveNodesGrid", "miniKpiStrip", "top10WorkflowsList", "deepHistoryDetails",
+            "heroLiveNodesGrid", "heroLiveQueueStrip", "miniKpiStrip", "btnToggleEmptyCats",
+            "top10WorkflowsList", "deepHistoryDetails", "engDeepTelemetryDetails",
             "wfDetailModal", "methodologyModal"
         ):
             self.assertIn(required_id, html, f"Falta elemento estructural {required_id} en index.html")
+        self.assertNotIn("n.serial_number", html, "No deben mostrarse números de serie de chasis en un portal LIBRE")
+        self.assertNotIn("os_disk.serial", html, "No deben mostrarse números de serie de SSD en un portal LIBRE")
 
     def test_02_sensitive_files_blocked_403(self):
         for path in ("/secrets.json", "/vantage_history.db", "/vantage_snapshot.json", "/server.py", "/.gitignore"):
@@ -86,6 +89,14 @@ class TestVantageMonitor(unittest.TestCase):
         lic = data.get("domain_diagnostics", {}).get("license", {})
         self.assertNotIn("serial", lic, "No debe exponerse el serial de licencia en /api/data")
         self.assertNotIn("license_id", lic, "No debe exponerse el ID sensible de licencia en /api/data")
+        for nd in data.get("nodes", []):
+            self.assertIsNone(nd.get("serial_number"), "No debe exponerse serial_number en /api/data")
+            self.assertIsNone((nd.get("os_disk") or {}).get("serial"), "No debe exponerse serial de SSD en /api/data")
+        rf = data.get("jobs", {}).get("recent_failed", [])
+        if rf:
+            self.assertIn("failed_action", rf[0])
+            self.assertIn("failed_node", rf[0])
+            self.assertIn("error_reason", rf[0])
         for al in data.get("alerts", []):
             self.assertNotIn(al.get("category"), ("Montajes SMB", "Workspace NEXIS"))
         ss = data.get("service_stats", {})
@@ -112,14 +123,19 @@ class TestVantageMonitor(unittest.TestCase):
         self.assertEqual(snmp.get("total_count"), 5)
         self.assertEqual(snmp.get("online_count"), 5)
         self.assertLess(snmp.get("poll_ms", 9999), 1500)
+        self.assertIn("live_queue", snmp)
+        self.assertIn("active_jobs", snmp["live_queue"])
         for h in snmp.get("hosts", {}).values():
             self.assertIn("win_services_ok", h)
             self.assertEqual(h.get("win_services_stopped"), [])
             self.assertIn("tcp_established", h)
             if not h.get("is_db"):
                 n20 = h.get("net_10_9_20")
+                n204 = h.get("net_10_9_204")
                 self.assertIsNotNone(n20, f"Nodo {h.get('hostname')} debe exponer telemetría de subred 10.9.20.0/24")
                 self.assertEqual(n20.get("subnet"), "10.9.20.0/24")
+                self.assertIsNotNone(n204, f"Nodo {h.get('hostname')} debe exponer telemetría de subred NEXIS 10.9.204.0/24")
+                self.assertEqual(n204.get("subnet"), "10.9.204.0/24")
 
 
 if __name__ == "__main__":

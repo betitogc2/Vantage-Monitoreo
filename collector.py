@@ -5,6 +5,7 @@ Coordinación de Ingeniería de Postproducción — TelevisaUnivision San Ángel
 """
 
 import concurrent.futures
+import html as html_lib
 import json
 import os
 import re
@@ -204,9 +205,20 @@ $c=New-Object Data.SqlClient.SqlConnection("Server=VANTAGE-DB-SNA\VANTAGE;Databa
 function Q($s){$m=$c.CreateCommand();$m.CommandTimeout=30;$m.CommandText=$s;$a=New-Object Data.SqlClient.SqlDataAdapter($m);$t=New-Object Data.DataTable;[void]$a.Fill($t);$r=@();foreach($w in $t.Rows){$o=@{};foreach($k in $t.Columns){$o[$k.ColumnName]=if($w[$k] -is [DateTime]){([DateTime]$w[$k]).ToString('yyyy-MM-dd HH:mm:ss')}else{"$($w[$k])"}};$r+=$o};return $r}
 $cte="WITH AJ AS (SELECT [Transaction] JobId,Started,Updated,[Procedure] WorkflowId,State,Name JobName,CAST(ISNULL(JobRunTimeInTicks,0) AS FLOAT)/1e7 RunSec,CAST(ISNULL(JobQueuedTimeInTicks,0) AS FLOAT)/1e7 QueueSec FROM dbo.HistoricTransactionData WHERE State IN (4,5) UNION ALL SELECT Identifier,Started,Updated,[Procedure],State,Name,CAST(ISNULL(JobRunTimeInTicks,0) AS FLOAT)/1e7,CAST(ISNULL(JobQueuedTimeInTicks,0) AS FLOAT)/1e7 FROM dbo.[Transaction] WHERE Deleted IS NULL AND State IN (4,5)) "
 $o=@{
-  ActiveMediaJobs=Q "SELECT TOP 30 Identifier JobId,Name JobName,Started,Updated,State,[Current] StepCurrent,Total StepTotal,[Procedure] WorkflowId,CAST(ISNULL(JobRunTimeInTicks,0) AS FLOAT)/1e7 RunSec FROM dbo.[Transaction] WHERE Deleted IS NULL AND State IN (0,1,2,3) AND ([Transaction]<>'00000000-0000-0000-0000-000000000000' OR Total>1) ORDER BY Updated DESC"
+  ActiveMediaJobs=Q "SELECT TOP 30 t.Identifier JobId,t.Name JobName,t.Started,t.Updated,t.State,t.[Current] StepCurrent,t.Total StepTotal,t.[Procedure] WorkflowId,DATEDIFF(SECOND,t.Started,GETDATE()) ElapsedSec,DATEDIFF(SECOND,t.Updated,GETDATE()) IdleSec,act.ActionName,act.ServiceName,act.NodeName FROM dbo.[Transaction] t WITH (NOLOCK) OUTER APPLY (SELECT TOP 1 a.Name ActionName,f.Name ServiceName,mc.Name NodeName FROM dbo.Execution e WITH (NOLOCK) JOIN dbo.[Session] ss WITH (NOLOCK) ON ss.Execution=e.Identifier LEFT JOIN dbo.Machine mc WITH (NOLOCK) ON mc.Identifier=ss.Machine LEFT JOIN dbo.Method md WITH (NOLOCK) ON md.Identifier=e.Method LEFT JOIN dbo.Action a WITH (NOLOCK) ON a.Identifier=md.Action LEFT JOIN dbo.Facility f WITH (NOLOCK) ON f.Identifier=a.Facility WHERE e.[Transaction]=t.Identifier ORDER BY ss.Updated DESC) act WHERE t.Deleted IS NULL AND t.State IN (0,1,2,3) AND (t.[Transaction]<>'00000000-0000-0000-0000-000000000000' OR t.Total>1) ORDER BY t.Updated DESC"
   RecentFailedJobs=Q ($cte+"SELECT TOP 100 JobId,JobName,Started,Updated,WorkflowId,CAST(RunSec AS DECIMAL(10,1)) RunSec,CAST(QueueSec AS DECIMAL(10,1)) QueueSec FROM AJ WHERE State=4 ORDER BY Updated DESC")
   RecentCompletedJobs=Q ($cte+"SELECT TOP 150 JobId,JobName,Started,Updated,WorkflowId,CAST(RunSec AS DECIMAL(10,1)) RunSec,CAST(QueueSec AS DECIMAL(10,1)) QueueSec FROM AJ WHERE State=5 ORDER BY Updated DESC")
+}
+$c.Close();$o|ConvertTo-Json -Depth 4 -Compress
+"""
+
+PS_SQL_3C = r"""
+$ErrorActionPreference='SilentlyContinue'
+$c=New-Object Data.SqlClient.SqlConnection("Server=VANTAGE-DB-SNA\VANTAGE;Database=Vantage;Integrated Security=True;");$c.Open()
+function Q($s){$m=$c.CreateCommand();$m.CommandTimeout=30;$m.CommandText=$s;$a=New-Object Data.SqlClient.SqlDataAdapter($m);$t=New-Object Data.DataTable;[void]$a.Fill($t);$r=@();foreach($w in $t.Rows){$o=@{};foreach($k in $t.Columns){$o[$k.ColumnName]="$($w[$k])"};$r+=$o};return $r}
+$cte="WITH FJ AS (SELECT TOP 100 JobId,Updated FROM (SELECT [Transaction] JobId,Updated FROM dbo.HistoricTransactionData WHERE State=4 UNION ALL SELECT Identifier JobId,Updated FROM dbo.[Transaction] WHERE Deleted IS NULL AND State=4) u ORDER BY Updated DESC) "
+$o=@{
+  FailedDiag=Q ($cte+"SELECT fj.JobId,ISNULL(a.Name,ak.ActionName) FailedAction,mc.Name NodeName,SUBSTRING(CAST(e.Status AS NVARCHAR(MAX)),1,1400) StatusXml FROM FJ fj OUTER APPLY (SELECT TOP 1 ex.Status,ex.Method FROM dbo.Execution ex WITH (NOLOCK) WHERE ex.[Transaction]=fj.JobId AND ex.State IN (3,4) ORDER BY ex.Updated DESC) e OUTER APPLY (SELECT TOP 1 et.Machine,et.Kind FROM dbo.ExecutionTime et WITH (NOLOCK) WHERE et.[Transaction]=fj.JobId AND et.State=3 ORDER BY et.Created DESC) et LEFT JOIN dbo.Machine mc WITH (NOLOCK) ON mc.Identifier=et.Machine LEFT JOIN dbo.Method md WITH (NOLOCK) ON md.Identifier=e.Method LEFT JOIN dbo.Action a WITH (NOLOCK) ON a.Identifier=md.Action OUTER APPLY (SELECT TOP 1 Name ActionName FROM dbo.Action WHERE Kind=et.Kind) ak")
 }
 $c.Close();$o|ConvertTo-Json -Depth 4 -Compress
 """
@@ -406,7 +418,7 @@ def collect_cluster_telemetry(log_cb=None):
         t0 = time.time()
         sess = _make_winrm_session(ip, db_cfg["user"], db_cfg["password"], timeout_sec=40)
         merged = {}
-        for part_ps in (PS_SQL_1, PS_SQL_2A, PS_SQL_2C, PS_SQL_2D, PS_SQL_2B, PS_SQL_3A, PS_SQL_3B):
+        for part_ps in (PS_SQL_1, PS_SQL_2A, PS_SQL_2C, PS_SQL_2D, PS_SQL_2B, PS_SQL_3A, PS_SQL_3C, PS_SQL_3B):
             merged.update(_run_ps_json(sess, ip, part_ps))
         log("ok", f"Base SQL {db_cfg['sql_instance']} consultada en {round(time.time() - t0, 2)}s")
         return merged
@@ -856,7 +868,7 @@ def collect_cluster_telemetry(log_cb=None):
                     "severity": sev,
                     "category": "Hardware SSD / RMA",
                     "host": h["name"],
-                    "title": f"SSD de arranque C: ({os_disk.get('SerialNumber','').strip()}) registra {io_err_total} errores I/O (iaStorE 4155)",
+                    "title": f"SSD de arranque C: en {h['name']} registra {io_err_total} errores I/O (iaStorE 4155)",
                     "detail": f"Modelo {os_disk.get('Model','SSD')} · {io_err_7d} eventos en los últimos 7 días (último: {hd.get('DiskIoLastError','--')}). Unidad sin espejo RAID.",
                 })
             if not ntp["ok"]:
@@ -874,6 +886,14 @@ def collect_cluster_telemetry(log_cb=None):
                     "host": h["name"],
                     "title": f"Volumen C: al {c_vol['UsedPct']}% en {h['name']} ({c_vol['FreeGB']} GB libres)",
                     "detail": f"Capacidad total {c_vol['SizeGB']} GB.",
+                })
+            if d_vol and float(d_vol.get("UsedPct") or 0) >= 80.0:
+                alerts.append({
+                    "severity": "critical" if float(d_vol["UsedPct"]) >= 90 else "warning",
+                    "category": "RAID Temporal D:",
+                    "host": h["name"],
+                    "title": f"RAID temporal D:\\Media al {d_vol['UsedPct']}% en {h['name']} ({d_vol['FreeGB']} GB libres)",
+                    "detail": f"Capacidad total {d_vol['SizeGB']} GB; depurar temporales de transcodificación para evitar fallos en cascada.",
                 })
             if not h["is_db"] and reg_cores > 0 and phys_cores > reg_cores:
                 alerts.append({
@@ -905,8 +925,6 @@ def collect_cluster_telemetry(log_cb=None):
             "is_db": h["is_db"],
             "online": online,
             "model": hd.get("Model", "Supermicro SYS-1029U-TR4T" if not h["is_db"] else "Nutanix AHV"),
-            "serial_number": hd.get("SerialNumber", ""),
-            "chassis_serial": hd.get("ChassisSerial", ""),
             "os": hd.get("OS", ""),
             "last_boot": hd.get("LastBoot", ""),
             "uptime_hours": hd.get("UptimeHours", 0),
@@ -923,7 +941,6 @@ def collect_cluster_telemetry(log_cb=None):
             "d_drive": d_vol,
             "os_disk": {
                 "model": (os_disk.get("Model") or "").strip(),
-                "serial": (os_disk.get("SerialNumber") or "").strip(),
                 "firmware": (os_disk.get("FirmwareRevision") or "").strip(),
                 "io_errors_total": io_err_total,
                 "io_errors_7d": io_err_7d,
@@ -1019,19 +1036,45 @@ def collect_cluster_telemetry(log_cb=None):
             "backup_age_days": bkp_age_days,
         }
 
-        def _map_jobs(raw_list):
+        fdiag_map = {}
+        fd_raw = sql_raw.get("FailedDiag") or []
+        if isinstance(fd_raw, dict):
+            fd_raw = [fd_raw]
+        for fd in fd_raw:
+            jid = (fd.get("JobId") or "").lower()
+            if not jid:
+                continue
+            sxml = fd.get("StatusXml") or ""
+            xml_node = _parse_xml_attr(sxml, "executedOn", "")
+            m_err = re.search(r'\berror="([^"]*)', sxml)
+            raw_err = m_err.group(1) if m_err else ""
+            clean_err = re.sub(r"\s+", " ", html_lib.unescape(raw_err)).strip()
+            clean_err = re.split(r"\bat\s+System\.|\bServer stack trace:", clean_err)[0].strip()
+            if clean_err.lower().startswith("error:"):
+                clean_err = clean_err[6:].strip()
+            fdiag_map[jid] = {
+                "failed_action": (fd.get("FailedAction") or "").strip() or None,
+                "failed_node": (fd.get("NodeName") or xml_node or "").strip() or None,
+                "error_reason": clean_err[:200] if clean_err else None,
+            }
+
+        def _map_jobs(raw_list, is_active=False, is_failed=False):
             if not raw_list:
                 return []
             if isinstance(raw_list, dict):
                 raw_list = [raw_list]
             out_j = []
             for j in raw_list:
+                jid_raw = j.get("JobId", "")
+                jid = jid_raw.lower()
                 wid = (j.get("WorkflowId") or "").lower()
                 st_code = int(j.get("State") or 0) if "State" in j else None
                 step_cur = int(j.get("StepCurrent") or 0)
                 step_tot = max(1, int(j.get("StepTotal") or 1))
-                out_j.append({
-                    "job_id": j.get("JobId", ""),
+                elapsed_s = max(0, int(float(j.get("ElapsedSec") or 0))) if is_active else round(float(j.get("RunSec") or 0.0), 1)
+                idle_s = max(0, int(float(j.get("IdleSec") or 0))) if is_active else 0
+                item = {
+                    "job_id": jid_raw,
                     "job_name": j.get("JobName", ""),
                     "workflow_id": wid,
                     "workflow_name": wf_name_by_id.get(wid, f"Workflow {wid[:8]}" if wid else "Desconocido"),
@@ -1040,13 +1083,27 @@ def collect_cluster_telemetry(log_cb=None):
                     "updated": j.get("Updated", ""),
                     "state_code": st_code,
                     "progress_pct": round((step_cur / step_tot) * 100) if "StepTotal" in j else 100,
-                    "run_sec": round(float(j.get("RunSec") or 0.0), 1),
+                    "run_sec": elapsed_s,
                     "queue_sec": round(float(j.get("QueueSec") or 0.0), 1),
-                })
+                }
+                if is_active:
+                    svc_raw = (j.get("ServiceName") or "").strip()
+                    svc_lbl, _ = _format_vantage_service(svc_raw) if svc_raw else ("En cola", True)
+                    item["node_name"] = (j.get("NodeName") or "").strip() or None
+                    item["action_name"] = (j.get("ActionName") or "").strip() or None
+                    item["service_label"] = svc_lbl
+                    item["idle_sec"] = idle_s
+                    item["is_stuck"] = bool(idle_s >= 2700 or elapsed_s >= 7200)
+                if is_failed:
+                    diag = fdiag_map.get(jid, {})
+                    item["failed_action"] = diag.get("failed_action")
+                    item["failed_node"] = diag.get("failed_node")
+                    item["error_reason"] = diag.get("error_reason")
+                out_j.append(item)
             return out_j
 
-        active_jobs = _map_jobs(sql_raw.get("ActiveMediaJobs"))
-        recent_failed = _map_jobs(sql_raw.get("RecentFailedJobs"))
+        active_jobs = _map_jobs(sql_raw.get("ActiveMediaJobs"), is_active=True)
+        recent_failed = _map_jobs(sql_raw.get("RecentFailedJobs"), is_failed=True)
         recent_completed = _map_jobs(sql_raw.get("RecentCompletedJobs"))
 
         es_raw = sql_raw.get("ErrorSummary7d") or []

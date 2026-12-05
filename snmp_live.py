@@ -15,12 +15,23 @@ import time
 from collections import deque
 from datetime import datetime
 
-from collector import load_secrets
+from collector import _format_vantage_service, _parse_xml_attr, load_secrets
 
 try:
     import winrm
 except ImportError:
     winrm = None
+
+PS_LIVE_QUEUE = r"""
+$ErrorActionPreference='SilentlyContinue'
+$c=New-Object Data.SqlClient.SqlConnection("Server=VANTAGE-DB-SNA\VANTAGE;Database=Vantage;Integrated Security=True;");$c.Open()
+function Q($q){$m=$c.CreateCommand();$m.CommandTimeout=10;$m.CommandText=$q;$a=New-Object Data.SqlClient.SqlDataAdapter($m);$t=New-Object Data.DataTable;[void]$a.Fill($t);$r=@();foreach($w in $t.Rows){$o=@{};foreach($k in $t.Columns){$o[$k.ColumnName]="$($w[$k])"};$r+=$o};return $r}
+$o=@{
+  Active=Q "SELECT TOP 25 t.Identifier JobId,t.Name JobName,t.[Procedure] WfId,t.State TState,t.[Current] StepCur,t.Total StepTot,DATEDIFF(SECOND,t.Started,GETDATE()) ElapsedSec,DATEDIFF(SECOND,t.Updated,GETDATE()) IdleSec,SUBSTRING(CAST(p.[Procedure] AS NVARCHAR(600)),1,420) XmlHead,cat.Name CatName,act.ActionName,act.ServiceName,act.NodeName FROM dbo.[Transaction] t WITH (NOLOCK) LEFT JOIN dbo.[Procedure] p WITH (NOLOCK) ON p.Identifier=t.[Procedure] LEFT JOIN dbo.Category cat WITH (NOLOCK) ON cat.Identifier=p.Category OUTER APPLY (SELECT TOP 1 a.Name ActionName,f.Name ServiceName,mc.Name NodeName FROM dbo.Execution e WITH (NOLOCK) JOIN dbo.[Session] ss WITH (NOLOCK) ON ss.Execution=e.Identifier LEFT JOIN dbo.Machine mc WITH (NOLOCK) ON mc.Identifier=ss.Machine LEFT JOIN dbo.Method md WITH (NOLOCK) ON md.Identifier=e.Method LEFT JOIN dbo.Action a WITH (NOLOCK) ON a.Identifier=md.Action LEFT JOIN dbo.Facility f WITH (NOLOCK) ON f.Identifier=a.Facility WHERE e.[Transaction]=t.Identifier ORDER BY ss.Updated DESC) act WHERE t.Deleted IS NULL AND t.State IN (0,1,2,3) AND (t.[Transaction]<>'00000000-0000-0000-0000-000000000000' OR t.Total>1) ORDER BY t.Updated DESC"
+  Sessions=Q "SELECT m.Name NodeName,COUNT(*) Cnt FROM dbo.[Session] s WITH (NOLOCK) JOIN dbo.Machine m WITH (NOLOCK) ON m.Identifier=s.Machine GROUP BY m.Name"
+}
+$c.Close();$o|ConvertTo-Json -Depth 3 -Compress
+"""
 
 # OIDs estándar RFC1213 / HOST-RESOURCES-MIB / IF-MIB (64-bit HC counters) / IP-MIB
 OID_SYS_UPTIME = "1.3.6.1.2.1.1.3.0"
@@ -336,15 +347,19 @@ def snmp_walk_subtree(sock, ip, community, root_oid, max_rep=32, timeout=1.2, po
 # MOTOR DE SONDEO CONTINUO CADA 5 SEGUNDOS (SNMP LIVE POLLER)
 # ============================================================================
 class SnmpLivePoller:
-    def __init__(self, interval_sec=5.0, history_len=60, gpu_interval_sec=10.0):
+    def __init__(self, interval_sec=5.0, history_len=60, gpu_interval_sec=10.0, queue_interval_sec=10.0):
         self.interval_sec = interval_sec
         self.gpu_interval_sec = gpu_interval_sec
+        self.queue_interval_sec = queue_interval_sec
         self._lock = threading.Lock()
         self._gpu_lock = threading.Lock()
+        self._queue_lock = threading.Lock()
         self._meta_cache = {}  # ip -> {discovered_at, stor_map, nic_map}
         self._prev_counters = {}  # ip -> {mono_ts, nics: {if_idx: (in_oct, out_oct)}}
         self._gpu_cache = {}  # ip -> gpu_live dict
+        self._queue_cache = {"updated_at": None, "active_count": 0, "stuck_count": 0, "active_jobs": [], "by_node": {}}
         self._winrm_sessions = {}  # ip -> winrm.Session
+        self._db_winrm_session = None
         self._latest = {
             "enabled": True,
             "interval_sec": interval_sec,
@@ -357,6 +372,8 @@ class SnmpLivePoller:
             "cluster_tx_mbps": 0.0,
             "cluster_10_9_20_rx_mbps": 0.0,
             "cluster_10_9_20_tx_mbps": 0.0,
+            "cluster_10_9_204_rx_mbps": 0.0,
+            "cluster_10_9_204_tx_mbps": 0.0,
             "hosts": {},
         }
         self._history = deque(maxlen=history_len)
@@ -371,6 +388,8 @@ class SnmpLivePoller:
         if winrm is not None:
             tg = threading.Thread(target=self._gpu_loop, daemon=True)
             tg.start()
+            tq = threading.Thread(target=self._queue_loop, daemon=True)
+            tq.start()
 
     def _get_gpu_cached(self, ip):
         with self._gpu_lock:
@@ -502,11 +521,106 @@ class SnmpLivePoller:
             time.sleep(self.gpu_interval_sec)
             self.poll_gpus_once()
 
+    def poll_queue_once(self):
+        if winrm is None:
+            return
+        try:
+            import json as _json
+            secrets = load_secrets()
+            db_cfg = secrets["domain_db"]
+            if self._db_winrm_session is None:
+                self._db_winrm_session = winrm.Session(
+                    f"http://{db_cfg['ip']}:5985/wsman",
+                    auth=(db_cfg["user"], db_cfg["password"]),
+                    transport="ntlm",
+                    read_timeout_sec=12,
+                    operation_timeout_sec=9,
+                )
+            res = self._db_winrm_session.run_ps(PS_LIVE_QUEUE)
+            raw_out = res.std_out.decode("utf-8", errors="replace").strip()
+            if not raw_out:
+                return
+            parsed = _json.loads(raw_out)
+            act_rows = parsed.get("Active") or []
+            if isinstance(act_rows, dict):
+                act_rows = [act_rows]
+            sess_rows = parsed.get("Sessions") or []
+            if isinstance(sess_rows, dict):
+                sess_rows = [sess_rows]
+
+            by_node = {}
+            for sr in sess_rows:
+                nn = (sr.get("NodeName") or "").upper()
+                if nn:
+                    by_node[nn] = {"sessions": int(sr.get("Cnt") or 0), "active_jobs": 0, "top_action": None, "stuck_count": 0}
+
+            jobs_live = []
+            stuck_cnt = 0
+            for r in act_rows:
+                step_cur = int(r.get("StepCur") or 0)
+                step_tot = max(1, int(r.get("StepTot") or 1))
+                elap = max(0, int(r.get("ElapsedSec") or 0))
+                idle = max(0, int(r.get("IdleSec") or 0))
+                is_stuck = bool(idle >= 2700 or elap >= 7200)
+                if is_stuck:
+                    stuck_cnt += 1
+                wf_id = (r.get("WfId") or "").lower()
+                wf_name = _parse_xml_attr(r.get("XmlHead") or "", "name", f"Workflow {wf_id[:8]}" if wf_id else "Workflow")
+                node_nm = (r.get("NodeName") or "").strip()
+                act_nm = (r.get("ActionName") or "").strip()
+                svc_raw = (r.get("ServiceName") or "").strip()
+                svc_lbl, _ = _format_vantage_service(svc_raw) if svc_raw else ("En cola", True)
+
+                if node_nm:
+                    nu = node_nm.upper()
+                    bn = by_node.setdefault(nu, {"sessions": 0, "active_jobs": 0, "top_action": None, "stuck_count": 0})
+                    bn["active_jobs"] += 1
+                    if not bn["top_action"] and act_nm:
+                        bn["top_action"] = act_nm
+                    if is_stuck:
+                        bn["stuck_count"] += 1
+
+                jobs_live.append({
+                    "job_id": r.get("JobId", ""),
+                    "job_name": r.get("JobName", ""),
+                    "workflow_id": wf_id,
+                    "workflow_name": wf_name,
+                    "category": r.get("CatName") or "General",
+                    "progress_pct": round((step_cur / step_tot) * 100),
+                    "run_sec": elap,
+                    "idle_sec": idle,
+                    "is_stuck": is_stuck,
+                    "node_name": node_nm or None,
+                    "action_name": act_nm or None,
+                    "service_label": svc_lbl,
+                    "state_code": int(r.get("TState") or 0),
+                })
+
+            q_snap = {
+                "updated_at": datetime.now().strftime("%H:%M:%S"),
+                "active_count": len(jobs_live),
+                "stuck_count": stuck_cnt,
+                "active_jobs": jobs_live,
+                "by_node": by_node,
+            }
+            with self._queue_lock:
+                self._queue_cache = q_snap
+        except Exception:
+            self._db_winrm_session = None
+
+    def _queue_loop(self):
+        self.poll_queue_once()
+        while True:
+            time.sleep(self.queue_interval_sec)
+            self.poll_queue_once()
+
     def get_snapshot(self):
         with self._lock:
             snap = dict(self._latest)
             snap["history"] = list(self._history)
-            return snap
+        with self._queue_lock:
+            snap["live_queue"] = dict(self._queue_cache)
+        return snap
 
     def _discover_host_indices(self, sock, ip, community):
         stor_descr = snmp_walk_subtree(sock, ip, community, OID_HR_STOR_DESCR)
@@ -680,26 +794,29 @@ class SnmpLivePoller:
                     "errors": n_err,
                 })
 
-            net_10_9_20 = None
-            for nic_obj in nics_live:
-                ip_20 = next((a for a in nic_obj.get("ips", []) if a.startswith("10.9.20.")), None)
-                if ip_20:
-                    spd = nic_obj["speed_mbps"] or 10000
-                    rx_v = nic_obj["rx_mbps"]
-                    tx_v = nic_obj["tx_mbps"]
-                    net_10_9_20 = {
-                        "ip": ip_20,
-                        "subnet": "10.9.20.0/24",
-                        "if_name": nic_obj["name"],
-                        "speed_mbps": spd,
-                        "rx_mbps": rx_v,
-                        "tx_mbps": tx_v,
-                        "total_mbps": round(rx_v + tx_v, 2),
-                        "load_pct": round((max(rx_v, tx_v) / spd) * 100.0, 2) if spd > 0 else 0.0,
-                        "discards": nic_obj["discards"],
-                        "errors": nic_obj["errors"],
-                    }
-                    break
+            def _pick_subnet_nic(prefix_str, subnet_cidr):
+                for nic_obj in nics_live:
+                    matched_ip = next((a for a in nic_obj.get("ips", []) if a.startswith(prefix_str)), None)
+                    if matched_ip:
+                        spd = nic_obj["speed_mbps"] or 10000
+                        rx_v = nic_obj["rx_mbps"]
+                        tx_v = nic_obj["tx_mbps"]
+                        return {
+                            "ip": matched_ip,
+                            "subnet": subnet_cidr,
+                            "if_name": nic_obj["name"],
+                            "speed_mbps": spd,
+                            "rx_mbps": rx_v,
+                            "tx_mbps": tx_v,
+                            "total_mbps": round(rx_v + tx_v, 2),
+                            "load_pct": round((max(rx_v, tx_v) / spd) * 100.0, 2) if spd > 0 else 0.0,
+                            "discards": nic_obj["discards"],
+                            "errors": nic_obj["errors"],
+                        }
+                return None
+
+            net_10_9_20 = _pick_subnet_nic("10.9.20.", "10.9.20.0/24")
+            net_10_9_204 = _pick_subnet_nic("10.9.204.", "10.9.204.0/24")
 
             # Tasa diferencial de retransmisiones TCP/s y conexiones activas
             tcp_estab = int(vals.get(OID_TCP_CURR_ESTAB) or 0)
@@ -741,6 +858,7 @@ class SnmpLivePoller:
                 "rx_mbps": round(tot_rx_mbps, 2),
                 "tx_mbps": round(tot_tx_mbps, 2),
                 "net_10_9_20": net_10_9_20,
+                "net_10_9_204": net_10_9_204,
                 "gpu_live": self._get_gpu_cached(ip),
                 "max_link_mbps": max_speed_mbps,
                 "ports_10g_up": ports_10g,
@@ -791,6 +909,8 @@ class SnmpLivePoller:
         cluster_tx = round(sum(r["tx_mbps"] for r in proc_online), 2)
         cluster_20_rx = round(sum((r.get("net_10_9_20") or {}).get("rx_mbps", 0.0) for r in proc_online), 2)
         cluster_20_tx = round(sum((r.get("net_10_9_20") or {}).get("tx_mbps", 0.0) for r in proc_online), 2)
+        cluster_204_rx = round(sum((r.get("net_10_9_204") or {}).get("rx_mbps", 0.0) for r in proc_online), 2)
+        cluster_204_tx = round(sum((r.get("net_10_9_204") or {}).get("tx_mbps", 0.0) for r in proc_online), 2)
         now_ts = datetime.now().strftime("%H:%M:%S")
         now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         poll_ms = round((time.monotonic() - t_all) * 1000.0, 1)
@@ -828,6 +948,8 @@ class SnmpLivePoller:
                 "cluster_tx_mbps": cluster_tx,
                 "cluster_10_9_20_rx_mbps": cluster_20_rx,
                 "cluster_10_9_20_tx_mbps": cluster_20_tx,
+                "cluster_10_9_204_rx_mbps": cluster_204_rx,
+                "cluster_10_9_204_tx_mbps": cluster_204_tx,
                 "hosts": results,
             }
             self._history.append(hist_point)

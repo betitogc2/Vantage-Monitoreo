@@ -10,7 +10,7 @@
 | **Organización** | TelevisaUnivision, S.A. de C.V. |
 | **Sede** | Estudios San Ángel, Ciudad de México |
 | **Área Responsable** | Coordinación de Ingeniería de Postproducción |
-| **Versión del Sistema** | **2.0.0 (NOC Hybrid Telemetry Edition)** |
+| **Versión del Sistema** | **2.2.0 (UI/UX Pro Max NOC Hybrid Edition)** |
 | **URL de Acceso (LAN)** | `http://10.76.11.104/vantage/` |
 | **Grupo en Portal Central** | **Suite Infraestructura** (`grp-infra` · **Acceso Libre**, sin SSO) |
 | **Host Servidor Gateway** | `10.76.11.104` (Windows Server — Nginx `:80` → `127.0.0.1:8100`) |
@@ -26,11 +26,15 @@
 
 El sistema fue diseñado bajo estándares **UI/UX Pro Max** y los lineamientos corporativos de homologación visual (`#121316` grafito NOC, cabecera `#000000`, tipografía 100% offline `Inter Local` / `JetBrains Mono Local`, cero emojis Unicode y responsividad móvil `<= 768px`), separando estrictamente la información en **dos ámbitos independientes** para no mezclar indicadores de operación diaria con diagnósticos de ingeniería:
 
-1. **Operación & Workflows (Vista principal por defecto):**
-   - **Línea 1 (Hero en Tiempo Real):** **4 tarjetas en vivo** (1 por cada nodo `Lightspeed G10`: `LSG10-1` a `LSG10-4`) con actualización cada `5 s` de **CPU en uso** (promedio y pico por hilo), **RAM en uso** (`%` y `GB`), **GPU en uso** (`SM`, `NVENC`/`NVDEC`, `VRAM` y temperatura cada `10 s` vía `nvidia-smi` + `dmon`) y **Carga de Red exclusiva sobre `10.9.20.0/24`** (`RX/TX` en `Mbps`/`Gbps` y `%` sobre enlace `10 GbE` mapeado vía `IP-MIB::ipAdEntIfIndex`, separado de `10.9.204.0/24`).
-   - **Línea 2 (Tarjetas Compactas):** **Top 5 Workflows de Mayor Carga** en paralelo para **`24 horas`**, **`7 días`** y **`30 días`** (tiempo de procesamiento + volumen de jobs, con acceso a detalle por clic), acompañado de una cuarta tarjeta de **Pulso Operativo y Datos Clave** (cola activa, tasa de éxito y fallos, servicio más demandado, ventana pico vs. valle e higiene de catálogo).
-   - **Paneles Analíticos:** curva horaria `00:00–23:59`, mapa de calor `7×24`, **Top 10 Workflows**, desglose por **Categoría** (26 categorías en Vantage), cola activa e historial de clips.
-2. **Ingeniería & Infraestructura:** telemetría en vivo cada **5 segundos vía SNMPv2c (`UDP :161`)**, analítica de **Servicios de Vantage más usados por nodo** (`Vantage Transcode / Flip64`, `Vantage DIVA`, `Vantage Avid`, `Vantage Analysis`, `Vantage Transport`, etc.), estado físico de las `8` GPUs NVIDIA, `76` servicios SOA, discos RAID/SSD, sincronía NTP y salud de la base SQL maestra.
+1. **Operación & Workflows (Vista principal por defecto · Periodo inicial `24 horas`):**
+   - **Línea 1 (Hero en Tiempo Real):** **4 tarjetas limpias en vivo** (1 por nodo `Lightspeed G10`: `LSG10-1` a `LSG10-4`) con actualización cada `5 s` de **CPU**, **RAM**, **GPU** (`SM`, `NVENC`/`NVDEC`, `VRAM` y temperatura cada `10 s`) y **Carga de Red `10.9.20.0/24` (`10 GbE`)**, además de alerta por excepción si `C:` o `D:\Media` superan `80%` y estado en vivo en el pie de tarjeta indicando cuántos clips y qué acción (`Flip64`, `Analyze`, `DIVA`) ejecuta cada nodo en ese instante.
+   - **Línea 2 (Tira Dinámica "Procesando Ahora Mismo"):** Sondeo SQL ligero cada **`10 s`** (`live_queue` en `/api/snmp`) que muestra en tiempo real los clips activos con su nodo `LSG10-X`, acción en curso, barra de avance `%`, tiempo transcurrido real y detector automático de **trabajos atorados** (`ATORADO` cuando acumula `>= 45 min` sin avance de paso o `>= 2 h` de ejecución); en reposo (`0` clips) se contrae a una línea verde compacta.
+   - **Línea 3 (4 Mini-KPIs Operativos):** *Carga Procesada*, *Tasa de Éxito y Fallos (24h)*, *Hora Pico vs. Valle* (con tráfico `10.9.204.0/24` NEXIS en vivo) e *Higiene de Workflows (Online sin uso >30d)*.
+   - **Línea 4 y 5 (Analítica Depurada sin Duplicación):** **Top 5 Workflows con Mayor Carga** + **Curva Horaria `00:00–23:59 CST`** gobernados por un único selector global (`24h | 7d | 30d`), **Categorías Activas** (ocultando por defecto las categorías con `0` jobs mediante el filtro *Mostrar sin uso*), divulgación progresiva `<details>` para `Mapa de Calor 7×24` + `Tendencia 30d`, y **Diagnóstico de Causa Raíz en Fallos** (extrayendo nodo, acción fallida y mensaje limpio desde `dbo.Execution.Status`).
+2. **Ingeniería & Infraestructura (Jerarquía Invertida por Prioridad Técnica):**
+   - **1) KPIs + Semáforo Preventivo en Primer Plano:** alertas críticas y advertencias (`iaStorE` en SSD `C:`, ocupación de `D:\Media`, paridad de cores, NTP y soporte) inmediatamente visibles al abrir la vista.
+   - **2) Las 5 Tarjetas Físicas de Servidor (Sin Seriales Expuestos):** monitoreo simultáneo de **ambas redes `10 GbE`** en cada `LSG10` (**`10.9.20.0/24` Producción/DIVA** y **`10.9.204.0/24` Red Media Avid NEXIS**), GPUs NVIDIA depuradas y servicios SOA mostrados por excepción.
+   - **3) Servicios de Vantage Más Usados por Nodo** (`Flip64 → Vantage Transcode`, `DIVA`, `Avid`, `Analysis`) y acordeón de **Telemetría SNMPv2c L2/TCP + Balanceo Físico**.
 
 ---
 
@@ -98,8 +102,8 @@ flowchart LR
 
 1. **Acceso Público en LAN (`LIBRE`):**
    - Ubicado dentro del bloque **Suite Infraestructura** en `Master-Portal-Index`, configurado expresamente **sin `auth_request` de SSO** en Nginx (`/vantage/`) ni carga de `sso_widget.js`, permitiendo visualización directa desde cualquier estación o pantalla NOC.
-2. **Ocultamiento Estricto de Seriales y Secretos:**
-   - El número de serie e identificador interno de la licencia Telestream fueron **eliminados desde origen** en `collector.py`, `vantage_snapshot.json`, UI y exportación Excel (conservando únicamente estado de vigencia, edición y días restantes de mantenimiento).
+2. **Ocultamiento Estricto de Seriales y Secretos (Portal `LIBRE`):**
+   - El número de serie e identificador interno de la licencia Telestream, así como los **números de serie físicos (`S/N`) de chasis y discos SSD**, fueron **eliminados desde origen** en `collector.py`, `vantage_snapshot.json`, alertas y UI para evitar exposición de identificadores de activo/RMA en un portal de acceso abierto.
    - Las credenciales WinRM/SNMP residen exclusivamente en `secrets.json` en el servidor (`C:\DASHBOARDS\VANTAGE_MONITOR\secrets.json`), excluido en `.gitignore` y bloqueado con `HTTP 403` tanto en Nginx como en `server.py` (`BLOCKED_FILES` / `BLOCKED_EXTS`).
 3. **Exclusión de Unidades `letterpath` de Avid NEXIS:**
    - Se eliminó el reporte de unidades de letra desconectadas (`BadShares` / `letterpath`) de Avid NEXIS en las tarjetas y alertas de infraestructura, dado que Vantage opera por rutas UNC nativas y la supervisión dedicada de NEXIS vive en `/nexis/` (`Avid NEXIS Monitor`).
