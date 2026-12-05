@@ -1,0 +1,3999 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vantage Monitor | TelevisaUnivision</title>
+  <link rel="icon" type="image/png" href="favicon_vantage.png">
+  <link rel="shortcut icon" type="image/png" href="favicon_vantage.png">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/brand-shared.css">
+  <script src="chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #121316;
+      --surface: #1A1C21;
+      --surface-2: #22252C;
+      --surface-3: #282C35;
+      --border: #2E323B;
+      --bd-strong: #3E4451;
+      --text: #F1F3F5;
+      --text-muted: #9AA1AE;
+      --text-dim: #8E96A4;
+      --tu-orange: #FF5900;
+      --tu-red: #F52D1F;
+      --tu-magenta: #CA2173;
+      --tu-yellow: #FFC80A;
+      --tu-green: #3FB950;
+      --tu-cyan: #38BDF8;
+      --tu-violet: #A855F7;
+      --font-sans: "Inter Local", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono Local", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--tu-orange);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* CABECERA CORPORATIVA #000000 */
+    header.corp-header {
+      background: #000000;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 3px;
+      z-index: 60;
+      width: 100%;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 15px clamp(14px, 2vw, 32px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .corp-logo-card {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .corp-logo {
+      height: 48px;
+      width: auto;
+      display: block;
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .header-dept {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--tu-orange);
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: clamp(24px, 2.3vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .domain-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(63, 185, 80, 0.12);
+      border: 1px solid rgba(63, 185, 80, 0.38);
+      color: var(--tu-green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .domain-pill.degraded {
+      background: rgba(255, 200, 10, 0.12);
+      border-color: rgba(255, 200, 10, 0.45);
+      color: var(--tu-yellow);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+      animation: pulseDot 2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(0.92); opacity: 0.72; }
+      50% { transform: scale(1.16); opacity: 1; }
+    }
+
+    .clock-chip {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-method-slate {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid var(--bd-strong) !important;
+      color: var(--text) !important;
+    }
+
+    .btn-method-slate:hover {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border-color: var(--text-muted) !important;
+    }
+
+    .btn-scan-amber {
+      background: rgba(255, 200, 10, 0.14) !important;
+      border: 1px solid rgba(255, 200, 10, 0.55) !important;
+      color: #FDE047 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    .btn-scan-amber:hover {
+      background: rgba(255, 200, 10, 0.24) !important;
+      border-color: var(--tu-yellow) !important;
+      color: #FFFFFF !important;
+    }
+
+    .btn-console-cyan {
+      background: rgba(56, 189, 248, 0.13) !important;
+      border: 1px solid rgba(56, 189, 248, 0.45) !important;
+      color: #7DD3FC !important;
+    }
+
+    .btn-excel-green {
+      background: rgba(34, 197, 94, 0.16) !important;
+      border: 1px solid rgba(63, 185, 80, 0.52) !important;
+      color: #86EFAC !important;
+    }
+
+    .spin {
+      animation: spin360 1s linear infinite;
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    /* BARRA DE ÁMBITOS (OPERACIÓN vs INGENIERÍA) + SUBNAVEGACIÓN */
+    .nav-tabs-wrap {
+      background: #0B0C0E;
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+    }
+
+    .nav-scope-row {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 10px clamp(14px, 2vw, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .scope-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: #14161B;
+      border: 1px solid var(--bd-strong);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .scope-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .scope-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .scope-btn.active-op {
+      background: rgba(255, 89, 0, 0.18);
+      border-color: var(--tu-orange);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(255, 89, 0, 0.22);
+    }
+
+    .scope-btn.active-eng {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--tu-cyan);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.2);
+    }
+
+    .scope-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .window-selector {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #14161B;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+
+    .window-lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 8px;
+    }
+
+    .win-btn {
+      min-height: 34px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .win-btn.active {
+      background: var(--surface-3);
+      border-color: var(--bd-strong);
+      color: #FFFFFF;
+    }
+
+    .nav-sub-row {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 8px clamp(14px, 2vw, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tabs-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .main-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--btn-pill-bg, rgba(255, 255, 255, 0.04));
+      border: 1px solid var(--btn-pill-border, var(--border));
+      color: var(--text-muted);
+    }
+
+    .main-tab:hover {
+      color: var(--text);
+      border-color: var(--bd-strong);
+    }
+
+    .main-tab.active {
+      background: rgba(255, 89, 0, 0.15) !important;
+      border-color: var(--tu-orange) !important;
+      color: #FFFFFF !important;
+      box-shadow: inset 0 -2px 0 var(--tu-orange) !important;
+    }
+
+    .eng-subnav .main-tab.active {
+      background: rgba(56, 189, 248, 0.14) !important;
+      border-color: var(--tu-cyan) !important;
+      color: #FFFFFF !important;
+      box-shadow: inset 0 -2px 0 var(--tu-cyan) !important;
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-count.warn {
+      background: rgba(255, 200, 10, 0.18);
+      color: #FDE047;
+      border: 1px solid rgba(255, 200, 10, 0.42);
+    }
+
+    .tab-count.crit {
+      background: rgba(245, 45, 31, 0.22);
+      color: #FCA5A5;
+      border: 1px solid rgba(245, 45, 31, 0.45);
+    }
+
+    .meta-updated {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    main.tu-main {
+      width: 100%;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 20px clamp(14px, 2vw, 32px) 44px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* BENTO KPI GRIDS (EXCLUSIVOS DE LAS VISTAS RESUMEN) */
+    .kpi-grid-op {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-grid-eng {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      transition: border-color 150ms ease, transform 150ms ease, background-color 150ms ease;
+    }
+
+    .kpi-card.clickable {
+      cursor: pointer;
+    }
+
+    .kpi-card:hover {
+      background-color: var(--surface-2);
+      border-color: var(--bd-strong);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .kpi-card.clickable:hover {
+      border-color: var(--tu-orange);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--kpi-accent, var(--tu-orange));
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .kpi-value.compact-txt {
+      font-size: 20px;
+      line-height: 1.25;
+    }
+
+    .kpi-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-chip {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-chip.green { background: rgba(63, 185, 80, 0.13); border-color: rgba(63, 185, 80, 0.4); color: #86EFAC; }
+    .mini-chip.orange { background: rgba(255, 89, 0, 0.14); border-color: rgba(255, 89, 0, 0.45); color: #FDBA74; }
+    .mini-chip.red { background: rgba(245, 45, 31, 0.15); border-color: rgba(245, 45, 31, 0.45); color: #FCA5A5; }
+    .mini-chip.yellow { background: rgba(255, 200, 10, 0.13); border-color: rgba(255, 200, 10, 0.42); color: #FDE047; }
+    .mini-chip.cyan { background: rgba(56, 189, 248, 0.13); border-color: rgba(56, 189, 248, 0.42); color: #7DD3FC; }
+    .mini-chip.magenta { background: rgba(202, 33, 115, 0.16); border-color: rgba(202, 33, 115, 0.48); color: #F9A8D4; }
+
+    /* PANELES Y SECCIONES */
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title-grp {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .panel-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+    }
+
+    .two-col-balanced {
+      display: grid;
+      grid-template-columns: 1.15fr 1.25fr;
+      gap: 16px;
+    }
+
+    .equal-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 310px;
+    }
+
+    /* RANKING TOP 10 WORKFLOWS (UI/UX PRO MAX F-PATTERN HERO) */
+    .hero-top-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .top10-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top10-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .top10-item:hover {
+      background: var(--surface-3);
+      border-color: var(--tu-orange);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .top10-rank {
+      width: 38px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      background: #14161B;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top10-rank.podium {
+      background: rgba(255, 89, 0, 0.16);
+      border-color: rgba(255, 89, 0, 0.55);
+      color: #FDBA74;
+    }
+
+    .top10-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .top10-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top10-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .top10-cat {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .top10-stats {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .peak-valley-duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    /* TARJETAS DE HORAS PICO Y VALLE */
+    .hours-rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .hour-rank-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hour-rank-item.peak { border-left: 4px solid var(--tu-orange); }
+    .hour-rank-item.valley { border-left: 4px solid var(--tu-green); }
+
+    .hour-time {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hour-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* REPARTO OPERATIVO DE NODOS EN VISTA DE OPERACIÓN */
+    .op-node-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .op-node-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .op-node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+
+    /* BANNER COMPACTO DE COLA LIBRE */
+    .idle-queue-banner {
+      background: linear-gradient(90deg, rgba(63, 185, 80, 0.11), var(--surface) 55%);
+      border: 1px solid rgba(63, 185, 80, 0.36);
+      border-left: 4px solid var(--tu-green);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* MAPA DE CALOR 7x24 ACCESIBLE */
+    .heatmap-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.heatmap-table {
+      width: 100%;
+      min-width: 920px;
+      border-collapse: separate;
+      border-spacing: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .heatmap-table th {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 3px;
+      text-align: center;
+    }
+
+    .heatmap-table th.day-col {
+      text-align: left;
+      padding-right: 10px;
+      font-family: var(--font-sans);
+      color: var(--text);
+      width: 100px;
+    }
+
+    .hm-cell {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      padding: 7px 2px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      cursor: default;
+      transition: transform 100ms ease, box-shadow 100ms ease;
+    }
+
+    .hm-cell:hover {
+      box-shadow: inset 0 0 0 2px var(--tu-orange), 0 0 10px rgba(255, 89, 0, 0.32);
+      z-index: 2;
+      position: relative;
+    }
+
+    .hm-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .hm-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hm-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* ALERTAS PREVENTIVAS DE INGENIERÍA */
+    .alerts-stack {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+      gap: 10px;
+    }
+
+    .alerts-stack.collapsed {
+      display: none;
+    }
+
+    .alert-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .alert-item.critical {
+      border-left: 4px solid var(--tu-red);
+      background: linear-gradient(90deg, rgba(245, 45, 31, 0.10), var(--surface-2) 45%);
+    }
+
+    .alert-item.warning {
+      border-left: 4px solid var(--tu-yellow);
+      background: linear-gradient(90deg, rgba(255, 200, 10, 0.09), var(--surface-2) 45%);
+    }
+
+    .alert-item.info {
+      border-left: 4px solid var(--tu-cyan);
+    }
+
+    .alert-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .alert-detail {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* TARJETAS DE NODOS Y GPUs (INGENIERÍA) */
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+      gap: 16px;
+    }
+
+    .node-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .node-card.busiest {
+      border-color: rgba(255, 89, 0, 0.65);
+      box-shadow: inset 3px 0 0 var(--tu-orange);
+    }
+
+    .node-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .node-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .node-ip {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--tu-cyan);
+      background: #121316;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .meter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .meter-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meter-val {
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: #121316;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--tu-cyan);
+      transition: width 280ms ease;
+    }
+
+    .bar-fill.warn { background: var(--tu-yellow); }
+    .bar-fill.crit { background: var(--tu-red); }
+    .bar-fill.orange { background: var(--tu-orange); }
+    .bar-fill.green { background: var(--tu-green); }
+    .bar-fill.magenta { background: var(--tu-magenta); }
+
+    .gpu-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .gpu-box {
+      background: #14171D;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .gpu-title {
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .soa-details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 0;
+      user-select: none;
+    }
+
+    .soa-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+    }
+
+    /* FILTROS Y TABLAS INTERACTIVAS */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--btn-pill-bg, rgba(255, 255, 255, 0.04));
+      border: 1px solid var(--btn-pill-border, var(--border));
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-pill.highlight-unused {
+      border-color: rgba(202, 33, 115, 0.55);
+      color: #F9A8D4;
+    }
+
+    .filter-pill.active {
+      background: var(--tu-orange) !important;
+      border-color: var(--tu-orange) !important;
+      color: #FFFFFF !important;
+    }
+
+    .inputs-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tu-input, .tu-select {
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: #121316;
+      border: 1px solid var(--bd-strong);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+    }
+
+    .tu-input {
+      min-width: 230px;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table.tu-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tu-table thead th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--bd-strong);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .tu-table thead th.sortable {
+      cursor: pointer;
+    }
+
+    .tu-table tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .tu-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tu-table tbody tr.clickable-row {
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+
+    .tu-table tbody tr.clickable-row:hover {
+      background-color: rgba(255, 89, 0, 0.08);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wf-name-cell {
+      font-weight: 700;
+      color: var(--text);
+      max-width: 440px;
+      word-break: break-word;
+    }
+
+    .wf-cat-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* MODALES ACCESIBLES (DETALLE DE WORKFLOW & METODOLOGÍA) */
+    .tu-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .tu-modal-backdrop.open {
+      display: flex;
+    }
+
+    .tu-modal-dialog {
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      background: var(--surface);
+      border: 1px solid var(--bd-strong);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tu-modal-hdr {
+      background: #0D0E11;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 22px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .tu-modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tu-modal-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tu-modal-close:hover {
+      border-color: var(--tu-orange);
+      color: var(--tu-orange);
+    }
+
+    .modal-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .method-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .method-card h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .method-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    footer.corp-footer {
+      border-top: 1px solid var(--border);
+      padding: 20px clamp(14px, 2vw, 32px);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: auto;
+    }
+
+    /* RESPONSIVE MÓVIL INTEGRAL (<= 960px & <= 768px) */
+    @media (max-width: 1280px) {
+      .kpi-grid-op, .kpi-grid-eng {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hero-top-grid, .two-col, .two-col-balanced, .equal-col {
+        grid-template-columns: 1fr;
+      }
+      .modal-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 960px) {
+      header.corp-header {
+        position: static !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding-block: 14px;
+      }
+      .brand-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .corp-logo {
+        height: 34px !important;
+      }
+      .header-title {
+        font-size: 21px !important;
+      }
+      .kpi-grid-op, .kpi-grid-eng, .nodes-grid, .alerts-stack, .meter-grid, .gpu-list, .modal-kpi-strip, .method-grid, .peak-valley-duo {
+        grid-template-columns: 1fr;
+      }
+      .top10-item {
+        grid-template-columns: 38px minmax(0, 1fr);
+      }
+      .top10-stats {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .scope-switcher, .scope-btn, .window-selector {
+        width: 100%;
+      }
+      .win-btn {
+        flex: 1;
+        min-height: 44px;
+      }
+      .tu-input, .tu-select, .hdr-btn {
+        font-size: 16px;
+        min-height: 44px;
+        width: 100%;
+      }
+      .header-meta, .inputs-group, .scope-right-controls {
+        width: 100%;
+      }
+
+      /* Tablas apiladas en tarjetas verticales con data-label */
+      table.stack-mobile thead {
+        display: none;
+      }
+      table.stack-mobile,
+      table.stack-mobile tbody,
+      table.stack-mobile tr,
+      table.stack-mobile td {
+        display: block;
+        width: 100%;
+      }
+      table.stack-mobile tbody tr {
+        padding: 12px 14px;
+        border-bottom: 2px solid var(--bd-strong);
+      }
+      table.stack-mobile tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 6px 0;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+        text-align: right;
+      }
+      table.stack-mobile tbody td:last-child {
+        border-bottom: none;
+      }
+      table.stack-mobile tbody td::before {
+        content: attr(data-label);
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .wf-name-cell {
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-top-line"></div>
+
+  <!-- CABECERA CORPORATIVA HOMOLOGADA -->
+  <header class="corp-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/" target="_top" class="corp-logo-card" title="Ir al Portal Central — TelevisaUnivision">
+          <img src="logo.png" alt="TelevisaUnivision" class="corp-logo">
+        </a>
+        <div class="header-divider"></div>
+        <div class="header-text">
+          <div class="header-dept">INGENIERÍA DE POSTPRODUCCIÓN — TELEVISAUNIVISION, SAN ÁNGEL</div>
+          <h1 class="header-title">Vantage Monitor</h1>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="domain-pill" id="domainStatusPill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="domainStatusText">CONECTANDO CLÚSTER...</span>
+        </div>
+        <div class="clock-chip" id="cdmxClock">--:--:-- CST</div>
+        <button type="button" class="btn hdr-btn btn-method-slate" onclick="toggleMethodologyModal(true)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>Metodología</span>
+        </button>
+        <button type="button" class="btn hdr-btn btn-scan-amber" id="btnScan" onclick="triggerManualScan()">
+          <svg id="icoScan" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span id="lblScan">Re-escanear</span>
+        </button>
+        <button type="button" class="btn hdr-btn btn-console-cyan" onclick="toggleLogDrawer(true)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span>Bitácora</span>
+        </button>
+        <a href="api/export/vantage_reporte.xlsx" class="btn hdr-btn btn-excel-green" id="btnExportXlsx">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Exportar Excel</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVEGACIÓN DE DOS ÁMBITOS SEPARADOS: OPERACIÓN & WORKFLOWS vs INGENIERÍA & INFRAESTRUCTURA -->
+  <nav class="nav-tabs-wrap" aria-label="Ámbitos y vistas de Vantage Monitor">
+    <div class="nav-scope-row">
+      <div class="scope-switcher" role="tablist" aria-label="Selector de ámbito">
+        <button type="button" class="scope-btn active-op" id="btnScopeOp" onclick="setScope('op')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span>Operación &amp; Workflows</span>
+        </button>
+        <button type="button" class="scope-btn" id="btnScopeEng" onclick="setScope('eng')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="8" rx="2"></rect>
+            <rect x="2" y="14" width="20" height="8" rx="2"></rect>
+            <line x1="6" y1="6" x2="6.01" y2="6"></line>
+            <line x1="6" y1="18" x2="6.01" y2="18"></line>
+          </svg>
+          <span>Ingeniería &amp; Infraestructura</span>
+          <span class="tab-count warn" id="scopeBadgeEng">0</span>
+        </button>
+      </div>
+
+      <div class="scope-right-controls">
+        <div class="window-selector" id="timeWindowBox" aria-label="Ventana de tiempo">
+          <span class="window-lbl">Periodo:</span>
+          <button type="button" class="win-btn" data-win="24h" onclick="setTimeWindow('24h')">24 horas</button>
+          <button type="button" class="win-btn" data-win="7d" onclick="setTimeWindow('7d')">7 días</button>
+          <button type="button" class="win-btn active" data-win="30d" onclick="setTimeWindow('30d')">30 días</button>
+        </div>
+        <div class="meta-updated" id="lblLastUpdated">Último corte: --</div>
+      </div>
+    </div>
+
+    <!-- Sub-vistas de Operación & Workflows -->
+    <div class="nav-sub-row" id="subNavOp">
+      <div class="tabs-list" role="tablist">
+        <button type="button" role="tab" aria-selected="true" class="main-tab active" data-tab="op-overview" onclick="switchTab('op-overview')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Panorama &amp; Top Workflows</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="main-tab" data-tab="op-workflows" onclick="switchTab('op-workflows')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Catálogo &amp; Auditoría de Workflows</span>
+          <span class="tab-count" id="tabCntWorkflows">0</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="main-tab" data-tab="op-jobs" onclick="switchTab('op-jobs')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>Cola en Vivo &amp; Historial de Clips</span>
+          <span class="tab-count" id="tabCntJobsLive">0</span>
+        </button>
+      </div>
+      <div style="font-size:13px;color:var(--text-muted);">Vista enfocada en uso productivo, top 10 workflows, ventanas horarias y categorías de Vantage</div>
+    </div>
+
+    <!-- Sub-vistas de Ingeniería & Infraestructura -->
+    <div class="nav-sub-row eng-subnav" id="subNavEng" style="display:none;">
+      <div class="tabs-list" role="tablist">
+        <button type="button" class="main-tab" data-tab="eng-nodes" onclick="switchTab('eng-nodes')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect>
+          </svg>
+          <span>Servidores Lightspeed, GPUs &amp; Discos</span>
+          <span class="tab-count" id="tabCntNodes">5/5</span>
+        </button>
+        <button type="button" class="main-tab" data-tab="eng-domain" onclick="switchTab('eng-domain')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>Dominio SQL, Licencias &amp; Bitácora SOA</span>
+          <span class="tab-count warn" id="tabCntDomainErrs">0</span>
+        </button>
+      </div>
+      <div style="font-size:13px;color:var(--text-muted);">Diagnóstico técnico de hardware, discos SSD/RAID, NTP, servicios SOA, SQL Server y licenciamiento</div>
+    </div>
+  </nav>
+
+  <main class="tu-main">
+    <!-- =========================================================================
+         ÁMBITO 1 · VISTA 1.1: PANORAMA & TOP WORKFLOWS (OPERACIÓN)
+         ========================================================================= -->
+    <section class="tab-pane active" id="pane-op-overview">
+      <!-- KPIs Ejecutivos de Operación (Exclusivos del Panorama de Uso, CERO ruido de discos/hardware) -->
+      <div class="kpi-grid-op" aria-label="Indicadores operativos de Vantage">
+        <div class="kpi-card tu-spotlight clickable" style="--kpi-accent:#38BDF8;" onclick="switchTab('op-jobs')">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiOpJobsLbl">Trabajos Procesados (30 días)</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiOpJobsVal">--</div>
+          <div class="kpi-sub" id="kpiOpJobsSub">--</div>
+        </div>
+
+        <div class="kpi-card tu-spotlight" style="--kpi-accent:#FF5900;">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiOpPeakLbl">Horas de Mayor Uso (Pico)</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiOpPeakVal">--:--</div>
+          <div class="kpi-sub" id="kpiOpPeakSub">--</div>
+        </div>
+
+        <div class="kpi-card tu-spotlight" style="--kpi-accent:#3FB950;">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiOpValleyLbl">Horas de Menor Uso (Valle)</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiOpValleyVal">--:--</div>
+          <div class="kpi-sub" id="kpiOpValleySub">--</div>
+        </div>
+
+        <div class="kpi-card tu-spotlight clickable" style="--kpi-accent:#FFC80A;" id="kpiTopCatCard">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiOpCatLbl">Categoría con Mayor Tiempo Proc.</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </span>
+          </div>
+          <div class="kpi-value compact-txt" id="kpiOpCatVal">--</div>
+          <div class="kpi-sub" id="kpiOpCatSub">--</div>
+        </div>
+
+        <div class="kpi-card tu-spotlight clickable" style="--kpi-accent:#38BDF8;" onclick="openWorkflowFilter('active_7d')">
+          <div class="kpi-top">
+            <span class="kpi-label">Workflows Activos Recientes</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiOpWfActiveVal">--</div>
+          <div class="kpi-sub" id="kpiOpWfActiveSub">--</div>
+        </div>
+
+        <div class="kpi-card tu-spotlight clickable" style="--kpi-accent:#CA2173;" onclick="openWorkflowFilter('online_unused_30d')">
+          <div class="kpi-top">
+            <span class="kpi-label">Online Sin Uso (Candidatos a Apagar)</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiOpOnlineUnusedVal">--</div>
+          <div class="kpi-sub" id="kpiOpOnlineUnusedSub">--</div>
+        </div>
+      </div>
+
+      <!-- FILA 1 (HERO PRIORITARIO F-PATTERN): TOP 10 WORKFLOWS + CURVA HORARIA & VENTANAS PICO/VALLE -->
+      <div class="hero-top-grid">
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title" id="topWfPanelTitle">Top 10 Workflows con Más Trabajos</h2>
+              <div class="panel-subtitle">Ranking directo de demanda; pulsa cualquier workflow para abrir sus nodos de ejecución y clips</div>
+            </div>
+            <div class="pill-group">
+              <button type="button" class="filter-pill active" id="btnTopWfJobs" onclick="setTopWfMode('jobs')">Más Trabajos</button>
+              <button type="button" class="filter-pill" id="btnTopWfCompute" onclick="setTopWfMode('compute')">Mayor Tiempo</button>
+              <button type="button" class="btn hdr-btn btn-method-slate" style="min-height:36px;padding:6px 12px;font-size:13px;" onclick="openWorkflowFilter('all')">Ver todos</button>
+            </div>
+          </div>
+          <div class="top10-list" id="top10WorkflowsList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title" id="hourlyPanelTitle">Curva de Uso por Hora (00:00 – 23:59 CST)</h2>
+              <div class="panel-subtitle" id="peakValleySubtitle">Naranja marca las 3 horas pico; verde indica las 3 ventanas valle de menor carga</div>
+            </div>
+            <div class="pill-group">
+              <button type="button" class="filter-pill active" id="btnHrJobs" onclick="setHourlyMode('jobs')">Por Jobs</button>
+              <button type="button" class="filter-pill" id="btnHrCompute" onclick="setHourlyMode('compute')">Por Tiempo Proc.</button>
+            </div>
+          </div>
+          <div class="chart-box" style="height:260px;">
+            <canvas id="hourlyChart"></canvas>
+          </div>
+          <div class="peak-valley-duo">
+            <div>
+              <div style="font-size:13px;font-weight:800;color:var(--tu-orange);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:7px;">Horas en las que MÁS se usa</div>
+              <div class="hours-rank-list" id="peakHoursList"></div>
+            </div>
+            <div>
+              <div style="font-size:13px;font-weight:800;color:var(--tu-green);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:7px;">Horas en las que MENOS se usa</div>
+              <div class="hours-rank-list" id="valleyHoursList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILA 2: Desglose por Categoría de Vantage -->
+      <div class="two-col-balanced">
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title">Demanda por Categoría</h2>
+              <div class="panel-subtitle" id="catChartSubtitle">Participación de tiempo de procesamiento y volumen de trabajos por categoría configurada en Vantage</div>
+            </div>
+            <div class="pill-group">
+              <button type="button" class="filter-pill active" id="btnCatCompute" onclick="setCatChartMode('compute')">Tiempo Procesamiento</button>
+              <button type="button" class="filter-pill" id="btnCatJobs" onclick="setCatChartMode('jobs')">Volumen Jobs</button>
+            </div>
+          </div>
+          <div class="chart-box" style="height:340px;">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title">Resumen por Categoría</h2>
+              <div class="panel-subtitle">Pulsa cualquier categoría para auditar sus workflows en el catálogo</div>
+            </div>
+            <span class="mini-chip cyan" id="catTotalBadge">0 categorías</span>
+          </div>
+          <div class="table-container" style="max-height:340px;overflow-y:auto;">
+            <table class="tu-table stack-mobile">
+              <thead>
+                <tr>
+                  <th>Categoría</th>
+                  <th>Workflows</th>
+                  <th id="thCatJobs">Jobs</th>
+                  <th id="thCatComp">Tiempo Proc. (% Clúster)</th>
+                  <th>Éxito</th>
+                </tr>
+              </thead>
+              <tbody id="categoriesTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILA 3: Mapa de Calor Semanal 7x24 -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title-grp">
+            <h2 class="panel-title" id="heatmapPanelTitle">Mapa de Calor Semanal (Día × Hora CDMX)</h2>
+            <div class="panel-subtitle">Volumen acumulado de jobs por día de la semana y franja horaria (cifra exacta impresa en cada celda)</div>
+          </div>
+          <div class="hm-legend">
+            <span class="hm-swatch"><span class="hm-box" style="background:#15181F;"></span> Valle / Bajo</span>
+            <span class="hm-swatch"><span class="hm-box" style="background:rgba(56,189,248,0.34);"></span> Moderado</span>
+            <span class="hm-swatch"><span class="hm-box" style="background:rgba(255,200,10,0.42);"></span> Alto</span>
+            <span class="hm-swatch"><span class="hm-box" style="background:rgba(255,89,0,0.78);"></span> Hora Pico</span>
+          </div>
+        </div>
+        <div class="heatmap-scroll">
+          <table class="heatmap-table" id="heatmapTable" aria-label="Mapa de calor semanal por hora"></table>
+        </div>
+      </div>
+
+      <!-- FILA 4: Tendencia Diaria + Reparto Operativo entre los 4 Nodos -->
+      <div class="equal-col">
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title">Tendencia Diaria de Procesamiento (Últimos 30 días)</h2>
+              <div class="panel-subtitle">Jobs completados (azul), fallidos (rojo) y tiempo de procesamiento (línea amarilla)</div>
+            </div>
+          </div>
+          <div class="chart-box" style="height:265px;">
+            <canvas id="dailyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title">Reparto de Carga entre los 4 Nodos de Procesamiento</h2>
+              <div class="panel-subtitle" id="opNodesSubtitle">Participación de horas de procesamiento por equipo en el periodo elegido</div>
+            </div>
+            <button type="button" class="btn hdr-btn btn-method-slate" style="min-height:34px;padding:5px 11px;font-size:13px;" onclick="setScope('eng')">Detalle técnico</button>
+          </div>
+          <div class="op-node-bars" id="opNodesLoadList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ÁMBITO 1 · VISTA 1.2: CATÁLOGO & AUDITORÍA DE WORKFLOWS (SIN MURO DE KPIs ARRIBA)
+         ========================================================================= -->
+    <section class="tab-pane" id="pane-op-workflows">
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title-grp">
+            <h2 class="panel-title">Catálogo y Auditoría de Ciclo de Vida de Workflows</h2>
+            <div class="panel-subtitle">Identifica al instante flujos encendidos sin uso (candidatos a apagar), flujos inactivos &gt;30d / &gt;90d y clic en cualquier fila para ver su detalle</div>
+          </div>
+          <div class="pill-group">
+            <span class="mini-chip cyan" id="wfFilteredCounter">0 mostrados</span>
+            <button type="button" class="btn hdr-btn btn-method-slate" id="btnClearWfFilters" style="min-height:34px;padding:4px 10px;font-size:13px;display:none;" onclick="resetWfFilters()">Limpiar filtros</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="pill-group" id="wfBucketPills">
+            <button type="button" class="filter-pill active" data-wf-filter="all" onclick="setWfFilter('all')">Todos (<span id="cntWfAll">0</span>)</button>
+            <button type="button" class="filter-pill highlight-unused" data-wf-filter="online_unused_30d" onclick="setWfFilter('online_unused_30d')">Online sin uso &gt;30d (<span id="cntWfOnUn30">0</span>)</button>
+            <button type="button" class="filter-pill highlight-unused" data-wf-filter="online_unused_90d" onclick="setWfFilter('online_unused_90d')">Online sin uso &gt;90d (<span id="cntWfOnUn90">0</span>)</button>
+            <button type="button" class="filter-pill" data-wf-filter="active_7d" onclick="setWfFilter('active_7d')">Activos &lt;=7d (<span id="cntWf7d">0</span>)</button>
+            <button type="button" class="filter-pill" data-wf-filter="active_30d_all" onclick="setWfFilter('active_30d_all')">Activos &lt;=30d (<span id="cntWf30dAct">0</span>)</button>
+            <button type="button" class="filter-pill" data-wf-filter="over_30d" onclick="setWfFilter('over_30d')">Todos sin uso &gt;30d (<span id="cntWfOver30">0</span>)</button>
+            <button type="button" class="filter-pill" data-wf-filter="unused_90d" onclick="setWfFilter('unused_90d')">Todos sin uso &gt;90d (<span id="cntWfOver90">0</span>)</button>
+            <button type="button" class="filter-pill" data-wf-filter="with_failures" onclick="setWfFilter('with_failures')">Con Fallos (<span id="cntWfFail">0</span>)</button>
+          </div>
+
+          <div class="inputs-group">
+            <input type="search" class="tu-input" id="wfSearchInput" placeholder="Buscar workflow, acción (Flip64) o descripción..." oninput="renderWorkflowsTable()">
+            <select class="tu-select" id="wfCategorySelect" onchange="renderWorkflowsTable()" aria-label="Filtrar por categoría">
+              <option value="">Todas las categorías</option>
+            </select>
+            <select class="tu-select" id="wfServiceSelect" onchange="renderWorkflowsTable()" aria-label="Filtrar por servicio Vantage">
+              <option value="">Todos los servicios Vantage</option>
+            </select>
+            <select class="tu-select" id="wfStateSelect" onchange="renderWorkflowsTable()" aria-label="Filtrar por estado">
+              <option value="">Todos los estados</option>
+              <option value="1">Online (Encendidos)</option>
+              <option value="0">Offline (Apagados)</option>
+              <option value="2">Diseño / Pausa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="tu-table stack-mobile" id="workflowsTable">
+            <thead>
+              <tr>
+                <th class="sortable" onclick="sortWfBy('name')">Workflow / Categoría</th>
+                <th class="sortable" onclick="sortWfBy('state_code')">Estado</th>
+                <th class="sortable" onclick="sortWfBy('days_inactive')">Diagnóstico de Uso</th>
+                <th class="sortable" onclick="sortWfBy('jobs_24h')">Jobs 24h</th>
+                <th class="sortable" onclick="sortWfBy('jobs_7d')">Jobs 7d</th>
+                <th class="sortable" onclick="sortWfBy('jobs_30d')">Jobs 30d</th>
+                <th class="sortable" onclick="sortWfBy('compute_hours_30d')">Tiempo Proc.</th>
+                <th class="sortable" onclick="sortWfBy('avg_run_sec')">Duración Prom.</th>
+                <th class="sortable" onclick="sortWfBy('failed_30d')">Fallos / Éxito</th>
+                <th class="sortable" onclick="sortWfBy('reference_date')">Última Ejecución / Modif.</th>
+              </tr>
+            </thead>
+            <tbody id="workflowsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ÁMBITO 1 · VISTA 1.3: COLA EN VIVO & HISTORIAL DE CLIPS (SIN MURO DE KPIs ARRIBA)
+         ========================================================================= -->
+    <section class="tab-pane" id="pane-op-jobs">
+      <!-- Banner compacto cuando hay 0 jobs activos; tabla completa cuando hay transcodificaciones en curso -->
+      <div id="liveQueueContainer"></div>
+
+      <div class="equal-col">
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title">Últimos Clips Fallidos (State = Failed)</h2>
+              <div class="panel-subtitle">Pulsa cualquier registro para inspeccionar el workflow involucrado</div>
+            </div>
+            <input type="search" class="tu-input" id="failedSearchInput" placeholder="Filtrar clip o workflow..." oninput="renderJobsTables()" style="min-width:200px;">
+          </div>
+          <div class="table-container" style="max-height:580px;overflow-y:auto;">
+            <table class="tu-table stack-mobile">
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Clip / Trabajo</th>
+                  <th>Workflow / Categoría</th>
+                  <th>Duración</th>
+                </tr>
+              </thead>
+              <tbody id="failedJobsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title">Últimos Clips Completados con Éxito</h2>
+              <div class="panel-subtitle">Entregas recientes finalizadas por el clúster Vantage</div>
+            </div>
+            <input type="search" class="tu-input" id="completedSearchInput" placeholder="Filtrar clip o workflow..." oninput="renderJobsTables()" style="min-width:200px;">
+          </div>
+          <div class="table-container" style="max-height:580px;overflow-y:auto;">
+            <table class="tu-table stack-mobile">
+              <thead>
+                <tr>
+                  <th>Finalizado</th>
+                  <th>Clip / Trabajo</th>
+                  <th>Workflow / Categoría</th>
+                  <th>Duración</th>
+                </tr>
+              </thead>
+              <tbody id="completedJobsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         ÁMBITO 2 · VISTA 2.1: SERVIDORES LIGHTSPEED, GPUS & DISCOS (INGENIERÍA)
+         ========================================================================= -->
+    <section class="tab-pane" id="pane-eng-nodes">
+      <!-- KPIs Técnicos de Ingeniería -->
+      <div class="kpi-grid-eng" aria-label="Indicadores de ingeniería e infraestructura">
+        <div class="kpi-card tu-spotlight" style="--kpi-accent:#3FB950;">
+          <div class="kpi-top">
+            <span class="kpi-label">Disponibilidad &amp; Servicios SOA</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiEngHealthVal">-- / --</div>
+          <div class="kpi-sub" id="kpiEngHealthSub">--</div>
+        </div>
+
+        <div class="kpi-card tu-spotlight" style="--kpi-accent:#FF5900;">
+          <div class="kpi-top">
+            <span class="kpi-label" id="kpiEngBusyLbl">Nodo con Mayor Carga</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiEngBusyVal">--</div>
+          <div class="kpi-sub" id="kpiEngBusySub">--</div>
+        </div>
+
+        <div class="kpi-card tu-spotlight" style="--kpi-accent:#38BDF8;">
+          <div class="kpi-top">
+            <span class="kpi-label">Aceleración GPU NVIDIA</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiEngGpuVal">--</div>
+          <div class="kpi-sub" id="kpiEngGpuSub">--</div>
+        </div>
+
+        <div class="kpi-card tu-spotlight clickable" style="--kpi-accent:#F52D1F;" onclick="switchTab('eng-domain')">
+          <div class="kpi-top">
+            <span class="kpi-label">Hallazgos de Hardware &amp; Dominio</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="kpiEngAlertsVal">--</div>
+          <div class="kpi-sub" id="kpiEngAlertsSub">--</div>
+        </div>
+      </div>
+
+      <!-- Panel SNMPv2c en Tiempo Real (UDP :161 cada 5s) -->
+      <div class="panel" id="snmpLivePanel">
+        <div class="panel-hdr">
+          <div class="panel-title-grp">
+            <h2 class="panel-title">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3FB950" stroke-width="2.2" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              Telemetría SNMPv2c en Vivo (Red 10GbE &amp; CPU · Cada 5s)
+            </h2>
+            <div class="panel-subtitle">Sondeo ligero UDP :161 en milisegundos sin impacto en los nodos Lightspeed ni en SQL</div>
+          </div>
+          <div class="pill-group">
+            <span class="domain-pill" id="snmpStatusBadge" style="padding:5px 11px;">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="snmpStatusText">SNMP conectando...</span>
+            </span>
+            <button type="button" class="btn hdr-btn btn-method-slate" style="min-height:36px;padding:5px 12px;font-size:13px;" id="btnPauseSnmp" onclick="toggleSnmpPause()">Pausar 5s</button>
+          </div>
+        </div>
+
+        <div class="two-col-balanced">
+          <div class="chart-box" style="height:235px;">
+            <canvas id="snmpLiveChart"></canvas>
+          </div>
+          <div class="table-container">
+            <table class="tu-table stack-mobile">
+              <thead>
+                <tr>
+                  <th>Servidor</th>
+                  <th>RTT &amp; Enlace</th>
+                  <th>CPU Vivo</th>
+                  <th>Red 10GbE (RX/TX &amp; Drops)</th>
+                  <th>TCP &amp; Servicios Críticos</th>
+                </tr>
+              </thead>
+              <tbody id="snmpLiveHostsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- NUEVO: Estadística de Servicios Vantage más usados por Nodo (Flip64 -> Transcode, DIVA, Avid, Analysis...) -->
+      <div class="panel" id="vantageServicesByNodePanel">
+        <div class="panel-hdr">
+          <div class="panel-title-grp">
+            <h2 class="panel-title" id="svcByNodeTitle">Servicios de Vantage Más Usados por Nodo Lightspeed</h2>
+            <div class="panel-subtitle">Relación exacta Acción → Servicio SOA (ej. Flip64 → Vantage Transcode, DIVA Archive → Vantage DIVA) ejecutada en cada servidor</div>
+          </div>
+          <div class="pill-group">
+            <button type="button" class="filter-pill active" id="btnSvcHours" onclick="setSvcMetricMode('hours')">Tiempo Procesamiento</button>
+            <button type="button" class="filter-pill" id="btnSvcExecs" onclick="setSvcMetricMode('execs')">Ejecuciones</button>
+          </div>
+        </div>
+
+        <div class="two-col-balanced">
+          <div class="chart-box" style="height:335px;">
+            <canvas id="serviceByNodeChart"></canvas>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
+            <div class="pill-group" id="svcNodeFilterPills"></div>
+            <div class="table-container" style="max-height:285px;overflow-y:auto;">
+              <table class="tu-table stack-mobile">
+                <thead>
+                  <tr>
+                    <th>Acción / Servicio Vantage</th>
+                    <th>Nodo</th>
+                    <th id="thSvcExec">Ejecuciones</th>
+                    <th id="thSvcHours">Tiempo Proc.</th>
+                  </tr>
+                </thead>
+                <tbody id="serviceByNodeTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Semáforo Técnico Preventivo (exclusivo de Ingeniería, plegable y filtrable) -->
+      <div class="panel" id="engAlertsPanel">
+        <div class="panel-hdr">
+          <div class="panel-title-grp">
+            <h2 class="panel-title">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FF5900" stroke-width="2.2" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              Semáforo Preventivo de Infraestructura &amp; Hardware
+            </h2>
+            <div class="panel-subtitle">Diagnóstico técnico aislado de la vista de usuarios: discos SSD de arranque (iaStorE / RMA), balanceo de cores, GPUs WDDM/TCC, NTP, NEXIS y licencias</div>
+          </div>
+          <div class="pill-group">
+            <button type="button" class="filter-pill active" data-asev="all" onclick="setAlertFilter('all')">Todas</button>
+            <button type="button" class="filter-pill" data-asev="critical" onclick="setAlertFilter('critical')">Críticas</button>
+            <button type="button" class="filter-pill" data-asev="warning" onclick="setAlertFilter('warning')">Advertencias</button>
+            <button type="button" class="filter-pill" data-asev="info" onclick="setAlertFilter('info')">Informativas</button>
+            <button type="button" class="btn hdr-btn btn-method-slate" style="min-height:36px;padding:5px 12px;font-size:13px;" id="btnToggleAlerts" onclick="toggleAlertsCollapse()">Contraer</button>
+          </div>
+        </div>
+        <div class="alerts-stack" id="alertsGrid"></div>
+      </div>
+
+      <!-- Gráfica de Balanceo de Carga Física (sin la tabla duplicada superior) -->
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="panel-title-grp">
+            <h2 class="panel-title" id="engNodeChartTitle">Balanceo de Carga Física entre Nodos Lightspeed G10</h2>
+            <div class="panel-subtitle">Horas efectivas de ejecución y miles de acciones SOA por nodo en la ventana seleccionada</div>
+          </div>
+          <span class="mini-chip cyan" id="engClusterSpecChip">4 Nodos Lightspeed + 1 SQL Maestro</span>
+        </div>
+        <div class="chart-box" style="height:240px;">
+          <canvas id="nodeLoadChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Tarjetas técnicas completas de los 5 servidores -->
+      <div class="nodes-grid" id="nodesCardsContainer"></div>
+    </section>
+
+    <!-- =========================================================================
+         ÁMBITO 2 · VISTA 2.2: DOMINIO SQL, LICENCIAS & BITÁCORA SOA (INGENIERÍA)
+         ========================================================================= -->
+    <section class="tab-pane" id="pane-eng-domain">
+      <div class="equal-col">
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title">Licencia Telestream &amp; Contrato de Mantenimiento</h2>
+              <div class="panel-subtitle">Información leída en vivo de dbo.License en VANTAGE-DB-SNA</div>
+            </div>
+          </div>
+          <div class="meter-grid" id="licenseCardsGrid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title">Salud de Base de Datos SQL Maestra (10.76.11.230)</h2>
+              <div class="panel-subtitle">Tamaño de datos/log, modelo de recuperación, memoria asignada y respaldos</div>
+            </div>
+          </div>
+          <div class="meter-grid" id="sqlHealthGrid"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title">Bitácora de Eventos del Dominio SOA (Últimos 7 días)</h2>
+              <div class="panel-subtitle">Errores Nivel 1/2 en servicios SMTP, ComponentPac, Transcode e integración Avid Interplay / NEXIS</div>
+            </div>
+            <input type="search" class="tu-input" id="errLogSearch" placeholder="Filtrar bitácora SOA..." oninput="renderDomainDiagnostics()" style="min-width:210px;">
+          </div>
+          <div class="table-container" style="max-height:540px;overflow-y:auto;">
+            <table class="tu-table stack-mobile">
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Nivel</th>
+                  <th>Servicio</th>
+                  <th>Nodo</th>
+                  <th>Mensaje</th>
+                </tr>
+              </thead>
+              <tbody id="domainErrorsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hdr">
+            <div class="panel-title-grp">
+              <h2 class="panel-title">Volumen de Eventos por Servicio (7d)</h2>
+              <div class="panel-subtitle">Resumen agrupado de dbo.ErrorLog</div>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="tu-table stack-mobile">
+              <thead>
+                <tr>
+                  <th>Nivel</th>
+                  <th>Servicio SOA</th>
+                  <th>Eventos</th>
+                  <th>Último Registro</th>
+                </tr>
+              </thead>
+              <tbody id="errorSummaryTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: FICHA DE DETALLE DE WORKFLOW -->
+  <div class="tu-modal-backdrop" id="wfDetailModal" role="dialog" aria-modal="true" aria-labelledby="wfModalTitle" onclick="if(event.target===this)closeWfModal()">
+    <div class="tu-modal-dialog">
+      <div class="tu-modal-hdr">
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;" id="wfModalBadges"></div>
+          <h2 id="wfModalTitle" style="margin:0;font-size:20px;font-weight:800;color:var(--text);word-break:break-word;">Detalle de Workflow</h2>
+          <div id="wfModalSub" style="font-size:13px;color:var(--text-muted);margin-top:3px;"></div>
+        </div>
+        <button type="button" class="tu-modal-close" onclick="closeWfModal()" aria-label="Cerrar modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="tu-modal-body" id="wfModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: METODOLOGÍA & ARQUITECTURA DE TELEMETRÍA -->
+  <div class="tu-modal-backdrop" id="methodologyModal" role="dialog" aria-modal="true" aria-labelledby="methodModalTitle" onclick="if(event.target===this)toggleMethodologyModal(false)">
+    <div class="tu-modal-dialog">
+      <div class="tu-modal-hdr">
+        <div>
+          <div class="header-dept" style="margin-bottom:4px;">DOCUMENTACIÓN OPERATIVA Y TÉCNICA</div>
+          <h2 id="methodModalTitle" style="margin:0;font-size:20px;font-weight:800;color:var(--text);">Metodología de Telemetría — Vantage Monitor</h2>
+        </div>
+        <button type="button" class="tu-modal-close" onclick="toggleMethodologyModal(false)" aria-label="Cerrar metodología">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="tu-modal-body">
+        <div class="method-grid">
+          <div class="method-card">
+            <h3>1.Separación de Ámbitos (Operación vs. Ingeniería)</h3>
+            <p>El portal divide la información en dos entornos independientes: <strong>Operación &amp; Workflows</strong> (enfocado 100% en top workflows, uso por hora, categorías de Vantage, catálogo de flujos y clips sin distracciones de infraestructura) e <strong>Ingeniería &amp; Infraestructura</strong> (hardware, discos SSD/RAID, GPUs, NTP, SQL y bitácora SOA).</p>
+          </div>
+          <div class="method-card">
+            <h3>2.Fuentes Oficiales Híbridas (5s SNMP + 5m Dominio)</h3>
+            <p>Combina 5 capas sin agentes intrusivos: <strong>SNMPv2c UDP :161 cada 5s</strong> (CPU, RAM, discos y tráfico <code>10GbE Mbps</code> en vivo), <strong>SQL Server</strong> (<code>VANTAGE-DB-SNA\VANTAGE</code>), <strong>Vantage SDK REST</strong> (<code>:8676</code>), <strong>WinRM PowerShell</strong> y motor histórico local <strong>SQLite WAL</strong>.</p>
+          </div>
+          <div class="method-card">
+            <h3>3.Cálculo de Uso, Watchers y Candidatos a Apagar</h3>
+            <p>Los servicios permanentes de <em>Watch Folder</em> (<code>State=0, Total=1</code>) se contabilizan por separado para no inflar la cola en vivo. Un workflow se marca como <strong>Online sin uso (Candidato a apagar)</strong> cuando permanece encendido (<code>State=Online</code>) pero acumula más de 30 o 90 días sin procesar ningún clip.</p>
+          </div>
+          <div class="method-card">
+            <h3>4.Umbrales Preventivos de Ingeniería</h3>
+            <p>En el apartado de Ingeniería se auditan automáticamente: eventos de bloque defectuoso <code>iaStorE ID 4155</code> en SSDs de sistema <code>C:</code>, sincronía NTP contra <code>10.9.20.170</code> (desfase &lt; 15s), ocupación de volúmenes (&gt;=80% aviso, &gt;=90% crítico), paridad de cores registrados en Vantage y vigencia de soporte Telestream.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSOLA FLOTANTE DE AUDITORÍA EN VIVO (.scan-log-drawer) -->
+  <aside class="scan-log-drawer" id="scanLogDrawer" aria-label="Bitácora de escaneo en vivo">
+    <div class="scan-log-header">
+      <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#7DD3FC;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line>
+        </svg>
+        <span>Consola de Auditoría Vantage (WinRM + SQL + SDK)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="btn" style="padding:4px 10px;font-size:13px;" onclick="downloadScanLog()">Descargar .log</button>
+        <button type="button" class="btn" style="padding:4px 10px;font-size:13px;" onclick="toggleLogDrawer(false)">Cerrar</button>
+      </div>
+    </div>
+    <div class="scan-log-body" id="scanLogBody">
+      <div class="scan-log-line info">[Sistema] Consola lista. Pulsa "Re-escanear" para observar el sondeo en tiempo real.</div>
+    </div>
+  </aside>
+
+  <footer class="corp-footer">
+    COORDINACIÓN DE INGENIERÍA DE POSTPRODUCCIÓN — TELEVISAUNIVISION, SAN ÁNGEL · VANTAGE MONITOR
+  </footer>
+
+  <script>
+    let APP_DATA = null;
+    let ACTIVE_SCOPE = 'op'; // 'op' | 'eng'
+    let ACTIVE_TAB = 'op-overview';
+    let TIME_WIN = '30d'; // '24h' | '7d' | '30d'
+    let HOURLY_MODE = 'jobs';
+    let TOP_WF_MODE = 'jobs'; // 'jobs' | 'compute'
+    let CAT_CHART_MODE = 'compute';
+    let WF_FILTER = 'all';
+    let WF_SORT_COL = 'jobs_30d';
+    let WF_SORT_ASC = false;
+    let ALERT_SEV_FILTER = 'all';
+    let ALERTS_COLLAPSED = false;
+
+    let chartHourly = null;
+    let chartCategory = null;
+    let chartDaily = null;
+    let chartNodes = null;
+    let chartServiceNodes = null;
+    let chartSnmpLive = null;
+    let pollLogTimer = null;
+    let SNMP_DATA = null;
+    let SNMP_PAUSED = false;
+    let SVC_METRIC_MODE = 'hours'; // 'hours' | 'execs'
+    let SVC_NODE_FILTER = 'ALL';
+
+    function esc(v) {
+      if (v === null || v === undefined) return '';
+      return String(v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtNum(n) {
+      if (n === null || n === undefined || isNaN(n)) return '0';
+      return Number(n).toLocaleString('es-MX');
+    }
+
+    function fmtSec(s) {
+      const sec = Number(s || 0);
+      if (sec < 60) return sec.toFixed(1) + ' s';
+      const m = Math.floor(sec / 60);
+      const rem = Math.round(sec % 60);
+      if (m < 60) return m + 'm ' + rem + 's';
+      const h = (sec / 3600).toFixed(1);
+      return h + ' h';
+    }
+
+    function winLabelShort() {
+      return TIME_WIN === '24h' ? '24 horas' : (TIME_WIN === '7d' ? '7 días' : '30 días');
+    }
+
+    function getActiveWindowObj() {
+      if (!APP_DATA) return {};
+      const tw = APP_DATA.time_windows || {};
+      if (tw[TIME_WIN]) return tw[TIME_WIN];
+      const s = APP_DATA.summary || {};
+      return {
+        label: 'Últimos 30 días',
+        total_jobs: s.jobs_30d || 0,
+        completed_jobs: s.completed_30d || 0,
+        failed_jobs: s.failed_30d || 0,
+        compute_hours: s.compute_hours_30d || 0,
+        success_rate_pct: s.success_rate_30d || 100,
+        hourly_24: APP_DATA.hourly_24 || [],
+        peak_hours: s.peak_hours || [],
+        valley_hours: s.valley_hours || [],
+        heatmap_7x24: APP_DATA.heatmap_7x24 || [],
+      };
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const t = now.toLocaleTimeString('es-MX', { timeZone: 'America/Mexico_City', hour12: false });
+      document.getElementById('cdmxClock').textContent = t + ' CST';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeWfModal();
+        toggleMethodologyModal(false);
+        toggleLogDrawer(false);
+      }
+    });
+
+    function bindSpotlights() {
+      document.querySelectorAll('.tu-spotlight').forEach(el => {
+        if (el.dataset.spotBound) return;
+        el.dataset.spotBound = '1';
+        el.addEventListener('mousemove', e => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+        el.addEventListener('mouseleave', () => {
+          el.style.setProperty('--mx', '-999px');
+          el.style.setProperty('--my', '-999px');
+        });
+      });
+    }
+
+    function setScope(scope) {
+      ACTIVE_SCOPE = scope;
+      document.getElementById('btnScopeOp').className = 'scope-btn' + (scope === 'op' ? ' active-op' : '');
+      document.getElementById('btnScopeEng').className = 'scope-btn' + (scope === 'eng' ? ' active-eng' : '');
+      document.getElementById('subNavOp').style.display = scope === 'op' ? 'flex' : 'none';
+      document.getElementById('subNavEng').style.display = scope === 'eng' ? 'flex' : 'none';
+
+      if (scope === 'op' && !ACTIVE_TAB.startsWith('op-')) {
+        switchTab('op-overview');
+      } else if (scope === 'eng' && !ACTIVE_TAB.startsWith('eng-')) {
+        switchTab('eng-nodes');
+      } else {
+        switchTab(ACTIVE_TAB);
+      }
+      updateHeaderStatusPill();
+    }
+
+    function switchTab(tabId) {
+      ACTIVE_TAB = tabId;
+      const targetScope = tabId.startsWith('eng-') ? 'eng' : 'op';
+      if (ACTIVE_SCOPE !== targetScope) {
+        ACTIVE_SCOPE = targetScope;
+        document.getElementById('btnScopeOp').className = 'scope-btn' + (targetScope === 'op' ? ' active-op' : '');
+        document.getElementById('btnScopeEng').className = 'scope-btn' + (targetScope === 'eng' ? ' active-eng' : '');
+        document.getElementById('subNavOp').style.display = targetScope === 'op' ? 'flex' : 'none';
+        document.getElementById('subNavEng').style.display = targetScope === 'eng' ? 'flex' : 'none';
+      }
+
+      document.querySelectorAll('.main-tab').forEach(btn => {
+        const isAct = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-pane').forEach(p => {
+        p.classList.toggle('active', p.id === 'pane-' + tabId);
+      });
+
+      // Mostrar selector de periodo donde aplica (vistas analíticas de uso y carga)
+      const showWin = (tabId === 'op-overview' || tabId === 'eng-nodes');
+      document.getElementById('timeWindowBox').style.visibility = showWin ? 'visible' : 'hidden';
+
+      if (APP_DATA) {
+        if (tabId === 'op-overview') {
+          renderHourlyChart();
+          renderCategoryChart();
+          renderDailyChart();
+        } else if (tabId === 'eng-nodes') {
+          renderNodeChart();
+          renderServiceByNodeSection();
+          pollSnmpOnce();
+        }
+      }
+      updateHeaderStatusPill();
+    }
+
+    function setTimeWindow(winKey) {
+      TIME_WIN = winKey;
+      document.querySelectorAll('.win-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.win === winKey);
+      });
+      if (APP_DATA) {
+        renderOpOverview();
+        renderEngNodesSummaryAndChart();
+        renderServiceByNodeSection();
+      }
+    }
+
+    function openWorkflowFilter(filterKey, categoryVal, serviceVal) {
+      switchTab('op-workflows');
+      if (categoryVal !== undefined) {
+        document.getElementById('wfCategorySelect').value = categoryVal;
+      }
+      if (serviceVal !== undefined) {
+        document.getElementById('wfServiceSelect').value = serviceVal;
+      }
+      setWfFilter(filterKey);
+    }
+
+    function resetWfFilters() {
+      document.getElementById('wfSearchInput').value = '';
+      document.getElementById('wfCategorySelect').value = '';
+      document.getElementById('wfServiceSelect').value = '';
+      document.getElementById('wfStateSelect').value = '';
+      setWfFilter('all');
+    }
+
+    function toggleMethodologyModal(open) {
+      document.getElementById('methodologyModal').classList.toggle('open', Boolean(open));
+    }
+
+    async function fetchTelemetry() {
+      try {
+        const res = await fetch('api/data', { cache: 'no-store' });
+        const data = await res.json();
+        setScanUiState(Boolean(data.scanning));
+        if (data.status === 'initializing') {
+          document.getElementById('domainStatusText').textContent = 'SONDEANDO CLÚSTER...';
+          toggleLogDrawer(true);
+          startLogPolling();
+          return;
+        }
+        APP_DATA = data;
+        if (data.snmp_live) SNMP_DATA = data.snmp_live;
+        renderAll();
+      } catch (err) {
+        document.getElementById('domainStatusPill').classList.add('degraded');
+        document.getElementById('domainStatusText').textContent = 'SIN CONEXIÓN LOCAL';
+      }
+    }
+
+    function setScanUiState(isScanning) {
+      const ico = document.getElementById('icoScan');
+      const lbl = document.getElementById('lblScan');
+      const btn = document.getElementById('btnScan');
+      ico.classList.toggle('spin', isScanning);
+      lbl.textContent = isScanning ? 'Escaneando...' : 'Re-escanear';
+      btn.disabled = isScanning;
+    }
+
+    async function triggerManualScan() {
+      setScanUiState(true);
+      toggleLogDrawer(true);
+      try {
+        await fetch('api/scan', { method: 'POST' });
+        startLogPolling();
+      } catch (e) {
+        setScanUiState(false);
+      }
+    }
+
+    function toggleLogDrawer(open) {
+      document.getElementById('scanLogDrawer').classList.toggle('open', open);
+      if (open) refreshScanLogOnce();
+    }
+
+    async function refreshScanLogOnce() {
+      try {
+        const res = await fetch('api/scan/log', { cache: 'no-store' });
+        const st = await res.json();
+        const box = document.getElementById('scanLogBody');
+        if (st.logs && st.logs.length) {
+          box.innerHTML = st.logs.map(l =>
+            `<div class="scan-log-line ${esc(l.level)}">[${esc(l.ts)}] ${esc(l.msg)}</div>`
+          ).join('');
+          box.scrollTop = box.scrollHeight;
+        }
+        setScanUiState(Boolean(st.scanning));
+        if (!st.scanning && pollLogTimer) {
+          clearInterval(pollLogTimer);
+          pollLogTimer = null;
+          fetchTelemetry();
+        }
+      } catch (e) {}
+    }
+
+    function startLogPolling() {
+      if (pollLogTimer) clearInterval(pollLogTimer);
+      refreshScanLogOnce();
+      pollLogTimer = setInterval(refreshScanLogOnce, 1200);
+    }
+
+    function downloadScanLog() {
+      const lines = Array.from(document.querySelectorAll('#scanLogBody .scan-log-line')).map(el => el.textContent).join('\n');
+      const blob = new Blob([lines || 'Sin registros'], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'vantage_monitor_scan.log';
+      a.click();
+    }
+
+    function updateHeaderStatusPill() {
+      if (!APP_DATA) return;
+      const s = APP_DATA.summary || {};
+      const pill = document.getElementById('domainStatusPill');
+      const nodesUp = (s.nodes_online || 0) === (s.nodes_total || 4) && (s.servers_online || 0) === (s.servers_total || 5);
+      pill.classList.toggle('degraded', !nodesUp);
+
+      if (ACTIVE_SCOPE === 'op') {
+        document.getElementById('domainStatusText').textContent =
+          `SERVICIO ACTIVO · ${s.nodes_online || 0}/${s.nodes_total || 4} NODOS DISPONIBLES`;
+      } else {
+        document.getElementById('domainStatusText').textContent =
+          `${s.domain_host || 'VANTAGE-DB-SNA'} · ${s.servers_online || 0}/${s.servers_total || 5} EQUIPOS · ${s.soa_services_online || 0}/${s.soa_services_total || 0} SOA`;
+      }
+    }
+
+    function renderAll() {
+      if (!APP_DATA) return;
+      const s = APP_DATA.summary || {};
+      updateHeaderStatusPill();
+
+      document.getElementById('lblLastUpdated').textContent =
+        `Último corte: ${APP_DATA.updated_at || '--'} (${s.scan_duration_sec || 0}s)`;
+
+      // Contadores en botones de ámbito y sub-pestañas
+      const techAlerts = (s.alerts_critical || 0) + (s.alerts_warning || 0);
+      const engBadge = document.getElementById('scopeBadgeEng');
+      engBadge.textContent = fmtNum(techAlerts);
+      engBadge.className = 'tab-count ' + ((s.alerts_critical || 0) > 0 ? 'crit' : (techAlerts > 0 ? 'warn' : ''));
+
+      document.getElementById('tabCntWorkflows').textContent = fmtNum(s.workflows_total || 0);
+      const activeCnt = ((APP_DATA.jobs || {}).active || []).length;
+      const jobsTabBadge = document.getElementById('tabCntJobsLive');
+      jobsTabBadge.textContent = activeCnt > 0 ? `${activeCnt} en vivo` : `${fmtNum(s.failed_24h || 0)} fallos 24h`;
+      jobsTabBadge.className = 'tab-count' + ((s.failed_24h || 0) > 0 ? ' warn' : '');
+
+      document.getElementById('tabCntNodes').textContent = `${s.servers_online || 0}/${s.servers_total || 5}`;
+      document.getElementById('tabCntDomainErrs').textContent = fmtNum(((APP_DATA.domain_diagnostics || {}).recent_errors || []).length);
+
+      renderOpOverview();
+      populateWfCategories();
+      renderWorkflowsTable();
+      renderJobsTables();
+      renderEngineeringAll();
+      bindSpotlights();
+    }
+
+    /* =========================================================================
+       RENDERIZADO ÁMBITO 1: OPERACIÓN & WORKFLOWS
+       ========================================================================= */
+    function renderOpOverview() {
+      const s = APP_DATA.summary || {};
+      const win = getActiveWindowObj();
+      const wLbl = winLabelShort();
+
+      // KPI 1: Jobs en ventana elegida
+      document.getElementById('kpiOpJobsLbl').textContent = `Trabajos Procesados (${wLbl})`;
+      document.getElementById('kpiOpJobsVal').textContent = fmtNum(win.total_jobs || 0);
+      document.getElementById('kpiOpJobsSub').innerHTML =
+        `<span class="mini-chip green">${win.success_rate_pct ?? 100}% éxito</span><span class="mini-chip cyan">${fmtNum(win.compute_hours || 0)} h proc.</span>`;
+
+      // KPI 2 & 3: Pico y Valle en ventana elegida
+      const p0 = (win.peak_hours || [])[0];
+      const pRest = (win.peak_hours || []).slice(1).map(x => x.label).join(', ');
+      document.getElementById('kpiOpPeakLbl').textContent = `Horas de Mayor Uso (${wLbl})`;
+      document.getElementById('kpiOpPeakVal').textContent = p0 ? p0.range_label : '--:--';
+      document.getElementById('kpiOpPeakSub').innerHTML = p0
+        ? `<span class="mini-chip orange">${fmtNum(p0.total_jobs)} jobs</span><span>Sigue: ${esc(pRest)}</span>`
+        : '--';
+
+      const v0 = (win.valley_hours || [])[0];
+      const vRest = (win.valley_hours || []).slice(1).map(x => x.label).join(', ');
+      document.getElementById('kpiOpValleyLbl').textContent = `Horas de Menor Uso (${wLbl})`;
+      document.getElementById('kpiOpValleyVal').textContent = v0 ? v0.range_label : '--:--';
+      document.getElementById('kpiOpValleySub').innerHTML = v0
+        ? `<span class="mini-chip green">${v0.avg_daily_jobs} jobs/día</span><span>Sigue: ${esc(vRest)}</span>`
+        : '--';
+
+      // KPI 4: Categoría con mayor tiempo de procesamiento en ventana elegida
+      const cats = getSortedCategoriesForWindow();
+      const topCat = cats[0];
+      document.getElementById('kpiOpCatLbl').textContent = `Categoría Líder en Tiempo (${wLbl})`;
+      if (topCat) {
+        const cHrs = getCatField(topCat, 'compute_hours');
+        const cShare = getCatField(topCat, 'share_compute_pct');
+        const cJobs = getCatField(topCat, 'jobs');
+        document.getElementById('kpiOpCatVal').textContent = topCat.name;
+        document.getElementById('kpiOpCatSub').innerHTML =
+          `<span class="mini-chip yellow">${cShare}% del tiempo (${fmtNum(cHrs)} h)</span><span>${fmtNum(cJobs)} jobs</span>`;
+        document.getElementById('kpiTopCatCard').onclick = () => openWorkflowFilter('all', topCat.name);
+      } else {
+        document.getElementById('kpiOpCatVal').textContent = '--';
+        document.getElementById('kpiOpCatSub').textContent = '--';
+      }
+
+      // KPI 5: Workflows en operación
+      document.getElementById('kpiOpWfActiveVal').textContent = `${s.workflows_recent_7d || 0} activos <=7d`;
+      document.getElementById('kpiOpWfActiveSub').innerHTML =
+        `<span class="mini-chip cyan">${s.workflows_active_30d || 0} usados en 30d</span><span>${s.workflows_online || 0} Online de ${s.workflows_total || 0}</span>`;
+
+      // KPI 6: Online sin uso (Candidatos a apagar)
+      const onUn30 = s.workflows_online_unused_30d || 0;
+      const onUn90 = s.workflows_online_unused_90d || 0;
+      document.getElementById('kpiOpOnlineUnusedVal').textContent = `${onUn30} encendidos`;
+      document.getElementById('kpiOpOnlineUnusedSub').innerHTML =
+        `<span class="mini-chip magenta">&gt;90d: ${onUn90}</span><span class="mini-chip yellow">Total inactivos &gt;30d: ${s.workflows_unused_30d || 0}</span>`;
+
+      renderPeakValleyLists(win, wLbl);
+      renderCategoriesSection(cats, wLbl);
+      renderHeatmap(win, wLbl);
+      renderOpNodesBars(wLbl);
+      renderTopWorkflowsMini(wLbl);
+
+      if (ACTIVE_TAB === 'op-overview') {
+        renderHourlyChart();
+        renderCategoryChart();
+        renderDailyChart();
+      }
+    }
+
+    function getCatField(c, base) {
+      if (base === 'jobs') return TIME_WIN === '24h' ? c.jobs_24h : (TIME_WIN === '7d' ? c.jobs_7d : c.jobs_30d);
+      if (base === 'failed') return TIME_WIN === '24h' ? c.failed_24h : (TIME_WIN === '7d' ? c.failed_7d : c.failed_30d);
+      if (base === 'compute_hours') return TIME_WIN === '24h' ? c.compute_hours_24h : (TIME_WIN === '7d' ? c.compute_hours_7d : c.compute_hours_30d);
+      if (base === 'share_compute_pct') return TIME_WIN === '24h' ? c.share_compute_24h_pct : (TIME_WIN === '7d' ? c.share_compute_7d_pct : c.share_compute_30d_pct);
+      if (base === 'success_rate_pct') return TIME_WIN === '24h' ? c.success_rate_24h_pct : (TIME_WIN === '7d' ? c.success_rate_7d_pct : c.success_rate_30d_pct);
+      return 0;
+    }
+
+    function getSortedCategoriesForWindow() {
+      const list = (APP_DATA.categories || []).slice();
+      list.sort((a, b) => {
+        if (CAT_CHART_MODE === 'jobs') {
+          return (getCatField(b, 'jobs') - getCatField(a, 'jobs')) || (getCatField(b, 'compute_hours') - getCatField(a, 'compute_hours'));
+        }
+        return (getCatField(b, 'compute_hours') - getCatField(a, 'compute_hours')) || (getCatField(b, 'jobs') - getCatField(a, 'jobs'));
+      });
+      return list;
+    }
+
+    function setCatChartMode(mode) {
+      CAT_CHART_MODE = mode;
+      document.getElementById('btnCatCompute').classList.toggle('active', mode === 'compute');
+      document.getElementById('btnCatJobs').classList.toggle('active', mode === 'jobs');
+      const cats = getSortedCategoriesForWindow();
+      renderCategoriesSection(cats, winLabelShort());
+      renderCategoryChart();
+    }
+
+    function renderCategoriesSection(cats, wLbl) {
+      document.getElementById('catTotalBadge').textContent = `${cats.length} categorías`;
+      document.getElementById('catChartSubtitle').textContent =
+        `Participación por categoría configurada en Vantage (${wLbl})`;
+      document.getElementById('thCatJobs').textContent = `Jobs (${wLbl})`;
+      document.getElementById('thCatComp').textContent = `Tiempo Proc. (${wLbl})`;
+
+      document.getElementById('categoriesTbody').innerHTML = cats.map(c => {
+        const jobs = getCatField(c, 'jobs');
+        const ch = getCatField(c, 'compute_hours');
+        const sh = getCatField(c, 'share_compute_pct');
+        const sr = getCatField(c, 'success_rate_pct');
+        const srBadge = sr !== null && sr !== undefined
+          ? `<span class="mini-chip ${sr >= 95 ? 'green' : (sr >= 80 ? 'yellow' : 'red')}">${sr}%</span>`
+          : '<span style="color:var(--text-dim);">Sin uso</span>';
+        return `
+          <tr class="clickable-row" onclick="openWorkflowFilter('all', '${esc(c.name).replace(/'/g, "\\'")}')" title="Ver workflows de la categoría ${esc(c.name)}">
+            <td data-label="Categoría">
+              <div style="font-weight:700;color:var(--text);">${esc(c.name)}</div>
+              ${c.workflows_online_unused > 0 ? `<div style="font-size:13px;color:#F9A8D4;">${c.workflows_online_unused} Online sin uso &gt;30d</div>` : ''}
+            </td>
+            <td data-label="Workflows" class="mono">${c.workflows_online}/${c.workflows_total} Online</td>
+            <td data-label="Jobs" class="mono"><strong>${fmtNum(jobs)}</strong></td>
+            <td data-label="Tiempo Proc." class="mono">${ch} h <span style="color:var(--text-muted);">(${sh}%)</span></td>
+            <td data-label="Éxito">${srBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryChart() {
+      const allCats = getSortedCategoriesForWindow().filter(c => getCatField(c, 'jobs') > 0 || getCatField(c, 'compute_hours') > 0);
+      const top = (allCats.length ? allCats : getSortedCategoriesForWindow()).slice(0, 8);
+      if (!top.length || typeof Chart === 'undefined') return;
+
+      const ctx = document.getElementById('categoryChart').getContext('2d');
+      if (chartCategory) chartCategory.destroy();
+
+      const vals = top.map(c => CAT_CHART_MODE === 'compute' ? getCatField(c, 'compute_hours') : getCatField(c, 'jobs'));
+      const palette = [
+        'rgba(255, 89, 0, 0.85)',
+        'rgba(56, 189, 248, 0.78)',
+        'rgba(202, 33, 115, 0.78)',
+        'rgba(255, 200, 10, 0.78)',
+        'rgba(63, 185, 80, 0.78)',
+        'rgba(168, 85, 247, 0.75)',
+        'rgba(56, 189, 248, 0.52)',
+        'rgba(154, 161, 174, 0.55)',
+      ];
+
+      chartCategory = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: top.map(c => c.name.length > 28 ? c.name.slice(0, 27) + '…' : c.name),
+          datasets: [{
+            label: CAT_CHART_MODE === 'compute' ? `Tiempo de procesamiento en horas (${winLabelShort()})` : `Jobs procesados (${winLabelShort()})`,
+            data: vals,
+            backgroundColor: top.map((_, i) => palette[i % palette.length]),
+            borderRadius: 5,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (elements && elements.length > 0) {
+              const catObj = top[elements[0].index];
+              if (catObj) openWorkflowFilter('all', catObj.name);
+            }
+          },
+          plugins: {
+            legend: { labels: { color: '#F1F3F5', font: { size: 13 } } },
+            tooltip: {
+              callbacks: {
+                afterLabel: items => {
+                  const c = top[items.dataIndex];
+                  return `Jobs: ${fmtNum(getCatField(c, 'jobs'))} · Tiempo proc.: ${getCatField(c, 'compute_hours')} h (${getCatField(c, 'share_compute_pct')}%) · Éxito: ${getCatField(c, 'success_rate_pct') ?? 100}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#9AA1AE', font: { size: 13 } }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            y: { ticks: { color: '#F1F3F5', font: { size: 13 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderPeakValleyLists(win, wLbl) {
+      document.getElementById('hourlyPanelTitle').textContent = `Curva de Uso por Hora (${wLbl} · CST)`;
+      document.getElementById('peakValleySubtitle').textContent = `Naranja marca las 3 horas pico; verde indica las 3 ventanas valle (${wLbl})`;
+
+      const peaks = win.peak_hours || [];
+      const valleys = win.valley_hours || [];
+
+      document.getElementById('peakHoursList').innerHTML = peaks.map((h, i) => `
+        <div class="hour-rank-item peak">
+          <div>
+            <div class="hour-time">#${i + 1} · ${esc(h.range_label)}</div>
+            <div style="font-size:13px;color:var(--text-muted);">${h.avg_daily_jobs} jobs/día · ${h.compute_hours} h</div>
+          </div>
+          <span class="mini-chip orange">${fmtNum(h.total_jobs)} jobs</span>
+        </div>
+      `).join('');
+
+      document.getElementById('valleyHoursList').innerHTML = valleys.map((h, i) => `
+        <div class="hour-rank-item valley">
+          <div>
+            <div class="hour-time">#${i + 1} · ${esc(h.range_label)}</div>
+            <div style="font-size:13px;color:var(--text-muted);">${h.avg_daily_jobs} jobs/día · ${h.compute_hours} h</div>
+          </div>
+          <span class="mini-chip green">${fmtNum(h.total_jobs)} jobs</span>
+        </div>
+      `).join('');
+    }
+
+    function setHourlyMode(mode) {
+      HOURLY_MODE = mode;
+      document.getElementById('btnHrJobs').classList.toggle('active', mode === 'jobs');
+      document.getElementById('btnHrCompute').classList.toggle('active', mode === 'compute');
+      renderHourlyChart();
+    }
+
+    function renderHourlyChart() {
+      const win = getActiveWindowObj();
+      const rows = win.hourly_24 || [];
+      if (!rows.length || typeof Chart === 'undefined') return;
+      const peakSet = new Set((win.peak_hours || []).map(x => x.hour));
+      const valleySet = new Set((win.valley_hours || []).map(x => x.hour));
+
+      const labels = rows.map(r => r.label);
+      const vals = rows.map(r => HOURLY_MODE === 'jobs' ? r.total_jobs : r.compute_hours);
+      const bgColors = rows.map(r => {
+        if (peakSet.has(r.hour)) return 'rgba(255, 89, 0, 0.85)';
+        if (valleySet.has(r.hour)) return 'rgba(63, 185, 80, 0.78)';
+        return 'rgba(56, 189, 248, 0.42)';
+      });
+      const bdrColors = rows.map(r => {
+        if (peakSet.has(r.hour)) return '#FF5900';
+        if (valleySet.has(r.hour)) return '#3FB950';
+        return '#38BDF8';
+      });
+
+      const ctx = document.getElementById('hourlyChart').getContext('2d');
+      if (chartHourly) chartHourly.destroy();
+      chartHourly = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: HOURLY_MODE === 'jobs' ? `Jobs ejecutados (${winLabelShort()})` : `Tiempo de procesamiento en horas (${winLabelShort()})`,
+            data: vals,
+            backgroundColor: bgColors,
+            borderColor: bdrColors,
+            borderWidth: 1.5,
+            borderRadius: 5,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#F1F3F5', font: { size: 13 } } },
+            tooltip: {
+              callbacks: {
+                afterLabel: items => {
+                  const r = rows[items.dataIndex];
+                  return `Prom. diario: ${r.avg_daily_jobs} jobs · Tiempo proc.: ${r.compute_hours} h · Fallos: ${r.failed_jobs}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#9AA1AE', font: { size: 13 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            y: { ticks: { color: '#9AA1AE', font: { size: 13 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+    }
+
+    function renderHeatmap(win, wLbl) {
+      document.getElementById('heatmapPanelTitle').textContent = `Mapa de Calor Semanal (${wLbl} · Día × Hora CDMX)`;
+      const hm = win.heatmap_7x24 || [];
+      const tbl = document.getElementById('heatmapTable');
+      if (!hm.length) return;
+
+      let maxVal = 1;
+      hm.forEach(d => d.jobs_by_hour.forEach(v => { if (v > maxVal) maxVal = v; }));
+
+      function cellBg(val) {
+        if (val <= 0) return '#15181F';
+        const r = val / maxVal;
+        if (r < 0.25) return 'rgba(56, 189, 248, 0.16)';
+        if (r < 0.50) return 'rgba(56, 189, 248, 0.34)';
+        if (r < 0.75) return 'rgba(255, 200, 10, 0.42)';
+        return 'rgba(255, 89, 0, 0.78)';
+      }
+
+      let thead = '<thead><tr><th class="day-col">Día</th>';
+      for (let h = 0; h < 24; h++) {
+        thead += `<th>${String(h).padStart(2, '0')}h</th>`;
+      }
+      thead += '<th>Total</th></tr></thead>';
+
+      let tbody = '<tbody>';
+      hm.forEach(row => {
+        tbody += `<tr><th class="day-col">${esc(row.day_name)}</th>`;
+        row.jobs_by_hour.forEach((v, hr) => {
+          const ch = (row.compute_hours_by_hour || [])[hr] || 0;
+          tbody += `<td class="hm-cell" style="background:${cellBg(v)};" title="${esc(row.day_name)} ${String(hr).padStart(2,'0')}:00 — ${v} jobs (${ch} h procesamiento)">${v}</td>`;
+        });
+        tbody += `<td class="hm-cell" style="background:#22252C;font-weight:800;">${fmtNum(row.total_jobs)}</td></tr>`;
+      });
+      tbody += '</tbody>';
+      tbl.innerHTML = thead + tbody;
+    }
+
+    function renderDailyChart() {
+      const rows = (APP_DATA.daily_trend || []).slice(-30);
+      if (!rows.length || typeof Chart === 'undefined') return;
+      const ctx = document.getElementById('dailyChart').getContext('2d');
+      if (chartDaily) chartDaily.destroy();
+      chartDaily = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: rows.map(r => r.date.slice(5)),
+          datasets: [
+            {
+              label: 'Completados',
+              data: rows.map(r => r.completed_jobs),
+              backgroundColor: 'rgba(56, 189, 248, 0.55)',
+              borderColor: '#38BDF8',
+              borderWidth: 1,
+              borderRadius: 4,
+              yAxisID: 'y',
+            },
+            {
+              label: 'Fallidos',
+              data: rows.map(r => r.failed_jobs),
+              backgroundColor: 'rgba(245, 45, 31, 0.82)',
+              borderColor: '#F52D1F',
+              borderWidth: 1,
+              borderRadius: 4,
+              yAxisID: 'y',
+            },
+            {
+              type: 'line',
+              label: 'Tiempo Procesamiento (h)',
+              data: rows.map(r => r.compute_hours),
+              borderColor: '#FFC80A',
+              backgroundColor: 'rgba(255, 200, 10, 0.15)',
+              borderDash: [5, 4],
+              borderWidth: 2.2,
+              pointRadius: 2.5,
+              tension: 0.25,
+              yAxisID: 'y1',
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#F1F3F5', font: { size: 13 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#9AA1AE', font: { size: 13 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            y: { position: 'left', ticks: { color: '#9AA1AE', font: { size: 13 } }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            y1: { position: 'right', ticks: { color: '#FFC80A', font: { size: 13 } }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+
+    function getNodeWindowMetrics(n) {
+      if (TIME_WIN === '24h') {
+        return { hours: n.compute_hours_24h || 0, actions: n.actions_24h || 0, share: n.cluster_share_24h_pct || 0 };
+      }
+      if (TIME_WIN === '7d') {
+        return { hours: n.compute_hours_7d || 0, actions: n.actions_7d || 0, share: n.cluster_share_7d_pct || 0 };
+      }
+      return { hours: n.compute_hours_30d || 0, actions: n.actions_30d || 0, share: n.cluster_share_pct || 0 };
+    }
+
+    function renderOpNodesBars(wLbl) {
+      document.getElementById('opNodesSubtitle').textContent = `Distribución del procesamiento entre los 4 nodos en ${wLbl}`;
+      const procNodes = (APP_DATA.nodes || []).filter(n => !n.is_db);
+      let maxShare = 1;
+      procNodes.forEach(n => {
+        const sh = getNodeWindowMetrics(n).share;
+        if (sh > maxShare) maxShare = sh;
+      });
+
+      document.getElementById('opNodesLoadList').innerHTML = procNodes.map(n => {
+        const m = getNodeWindowMetrics(n);
+        const isTop = m.share === maxShare && m.hours > 0;
+        return `
+          <div class="op-node-row">
+            <div class="op-node-top">
+              <div>
+                <strong>${esc(n.hostname)}</strong>
+                <span style="color:var(--text-muted);font-size:13px;margin-left:6px;">${n.online ? 'Disponible' : 'Fuera de línea'} · ${n.active_sessions || 0} sesiones</span>
+              </div>
+              <div class="mono" style="display:flex;gap:8px;align-items:center;">
+                <strong>${m.hours} h</strong>
+                <span class="mini-chip ${isTop ? 'orange' : 'cyan'}">${m.share}%</span>
+              </div>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${isTop ? 'orange' : 'cyan'}" style="width:${Math.min(100, m.share * 2.4)}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setTopWfMode(mode) {
+      TOP_WF_MODE = mode;
+      document.getElementById('btnTopWfJobs').classList.toggle('active', mode === 'jobs');
+      document.getElementById('btnTopWfCompute').classList.toggle('active', mode === 'compute');
+      renderTopWorkflowsMini(winLabelShort());
+    }
+
+    function renderTopWorkflowsMini(wLbl) {
+      const byJobs = TOP_WF_MODE === 'jobs';
+      document.getElementById('topWfPanelTitle').textContent =
+        byJobs ? `Top 10 Workflows con Más Trabajos (${wLbl})` : `Top 10 Workflows con Mayor Tiempo de Procesamiento (${wLbl})`;
+
+      const jField = TIME_WIN === '24h' ? 'jobs_24h' : (TIME_WIN === '7d' ? 'jobs_7d' : 'jobs_30d');
+      const cField = TIME_WIN === '24h' ? 'compute_hours_24h' : (TIME_WIN === '7d' ? 'compute_hours_7d' : 'compute_hours_30d');
+
+      const top = (APP_DATA.workflows || [])
+        .filter(w => (w[jField] || 0) > 0 || (w[cField] || 0) > 0)
+        .sort((a, b) => byJobs
+          ? (((b[jField] || 0) - (a[jField] || 0)) || ((b[cField] || 0) - (a[cField] || 0)))
+          : (((b[cField] || 0) - (a[cField] || 0)) || ((b[jField] || 0) - (a[jField] || 0)))
+        )
+        .slice(0, 10);
+
+      const box = document.getElementById('top10WorkflowsList');
+      if (!top.length) {
+        box.innerHTML = `<div style="color:var(--text-muted);padding:18px;text-align:center;">Sin ejecuciones registradas en este periodo.</div>`;
+        return;
+      }
+
+      const maxMetric = Math.max(1, ...top.map(w => byJobs ? (w[jField] || 0) : (w[cField] || 0)));
+
+      box.innerHTML = top.map((w, idx) => {
+        const rankNum = String(idx + 1).padStart(2, '0');
+        const metricVal = byJobs ? (w[jField] || 0) : (w[cField] || 0);
+        const pct = Math.max(4, Math.round((metricVal / maxMetric) * 100));
+        const sr = w.success_rate_pct ?? 100;
+        const srCls = sr >= 95 ? 'green' : (sr >= 80 ? 'yellow' : 'red');
+        return `
+          <div class="top10-item" onclick="openWfModal('${esc(w.id)}')" title="Ver detalle y clips de ${esc(w.name)}">
+            <div class="top10-rank ${idx < 3 ? 'podium' : ''}">#${rankNum}</div>
+            <div class="top10-main">
+              <div class="top10-title-row">
+                <span class="top10-name">${esc(w.name)}</span>
+                <span class="top10-cat">· ${esc(w.category)}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill ${idx < 3 ? 'orange' : 'cyan'}" style="width:${pct}%;"></div>
+              </div>
+            </div>
+            <div class="top10-stats">
+              <div class="mono" style="font-size:14px;font-weight:800;color:var(--text);">
+                ${byJobs ? `${fmtNum(w[jField])} jobs` : `${w[cField]} h`}
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="mono" style="font-size:13px;color:var(--text-muted);">${byJobs ? `${w[cField]} h` : `${fmtNum(w[jField])} jobs`}</span>
+                <span class="mini-chip ${srCls}" style="padding:1px 6px;">${sr}%</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       CATÁLOGO DE WORKFLOWS + MODAL DE DETALLE DE WORKFLOW
+       ========================================================================= */
+    function populateWfCategories() {
+      const sel = document.getElementById('wfCategorySelect');
+      const prev = sel.value;
+      const cats = Array.from(new Set((APP_DATA.workflows || []).map(w => w.category))).sort();
+      sel.innerHTML = '<option value="">Todas las categorías (' + cats.length + ')</option>' +
+        cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      sel.value = prev;
+
+      const sSel = document.getElementById('wfServiceSelect');
+      const prevSvc = sSel.value;
+      const svcSet = new Set();
+      (APP_DATA.workflows || []).forEach(w => (w.service_names || []).forEach(sn => svcSet.add(sn)));
+      const svcs = Array.from(svcSet).sort();
+      sSel.innerHTML = '<option value="">Todos los servicios Vantage (' + svcs.length + ')</option>' +
+        svcs.map(sv => `<option value="${esc(sv)}">${esc(sv)}</option>`).join('');
+      sSel.value = prevSvc;
+    }
+
+    function setWfFilter(f) {
+      WF_FILTER = f;
+      document.querySelectorAll('#wfBucketPills .filter-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.wfFilter === f);
+      });
+      if (f === 'online_unused_30d' || f === 'online_unused_90d' || f === 'over_30d' || f === 'unused_90d') {
+        WF_SORT_COL = 'days_inactive';
+        WF_SORT_ASC = false;
+      } else if (f === 'all' || f === 'active_7d' || f === 'active_30d_all') {
+        WF_SORT_COL = 'jobs_30d';
+        WF_SORT_ASC = false;
+      }
+      renderWorkflowsTable();
+    }
+
+    function sortWfBy(col) {
+      if (WF_SORT_COL === col) {
+        WF_SORT_ASC = !WF_SORT_ASC;
+      } else {
+        WF_SORT_COL = col;
+        WF_SORT_ASC = (col === 'name');
+      }
+      renderWorkflowsTable();
+    }
+
+    function renderWorkflowsTable() {
+      if (!APP_DATA) return;
+      const all = APP_DATA.workflows || [];
+      const s = APP_DATA.summary || {};
+
+      document.getElementById('cntWfAll').textContent = all.length;
+      document.getElementById('cntWfOnUn30').textContent = s.workflows_online_unused_30d || 0;
+      document.getElementById('cntWfOnUn90').textContent = s.workflows_online_unused_90d || 0;
+      document.getElementById('cntWf7d').textContent = s.workflows_recent_7d || 0;
+      document.getElementById('cntWf30dAct').textContent = s.workflows_active_30d || 0;
+      document.getElementById('cntWfOver30').textContent = s.workflows_unused_30d || 0;
+      document.getElementById('cntWfOver90').textContent = s.workflows_unused_90d || 0;
+      document.getElementById('cntWfFail').textContent = all.filter(w => w.failed_30d > 0).length;
+
+      const q = (document.getElementById('wfSearchInput').value || '').trim().toLowerCase();
+      const cat = document.getElementById('wfCategorySelect').value;
+      const svc = document.getElementById('wfServiceSelect').value;
+      const st = document.getElementById('wfStateSelect').value;
+
+      const hasActiveFilters = Boolean(WF_FILTER !== 'all' || q || cat || svc || st !== '');
+      document.getElementById('btnClearWfFilters').style.display = hasActiveFilters ? 'inline-flex' : 'none';
+
+      let list = all.filter(w => {
+        if (WF_FILTER === 'online_unused_30d' && !w.is_online_unused) return false;
+        if (WF_FILTER === 'online_unused_90d' && !w.is_online_unused_90d) return false;
+        if (WF_FILTER === 'active_7d' && w.bucket !== 'active_7d') return false;
+        if (WF_FILTER === 'active_30d_all' && !(w.bucket === 'active_7d' || w.bucket === 'active_30d')) return false;
+        if (WF_FILTER === 'over_30d' && !(w.bucket === 'unused_30d' || w.bucket === 'unused_90d')) return false;
+        if (WF_FILTER === 'unused_90d' && w.bucket !== 'unused_90d') return false;
+        if (WF_FILTER === 'with_failures' && !(w.failed_30d > 0)) return false;
+        if (cat && w.category !== cat) return false;
+        if (svc && !(w.service_names || []).includes(svc)) return false;
+        if (st !== '' && String(w.state_code) !== st) return false;
+        if (q) {
+          const svcBlob = (w.vantage_services || []).map(sObj => sObj.service_label + ' ' + (sObj.actions || []).map(a => a.name).join(' ')).join(' ').toLowerCase();
+          if (!(w.name.toLowerCase().includes(q) || w.category.toLowerCase().includes(q) || (w.description || '').toLowerCase().includes(q) || svcBlob.includes(q))) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        const va = a[WF_SORT_COL] ?? '';
+        const vb = b[WF_SORT_COL] ?? '';
+        let cmp = 0;
+        if (typeof va === 'number' && typeof vb === 'number') cmp = va - vb;
+        else cmp = String(va).localeCompare(String(vb), 'es');
+        return WF_SORT_ASC ? cmp : -cmp;
+      });
+
+      document.getElementById('wfFilteredCounter').textContent = `${list.length} de ${all.length} workflows`;
+
+      const bucketBadge = w => {
+        if (w.is_online_unused_90d) return `<span class="mini-chip magenta">Candidato a apagar (&gt;90d · ${w.days_inactive}d)</span>`;
+        if (w.is_online_unused) return `<span class="mini-chip magenta">Candidato a apagar (&gt;30d · ${w.days_inactive}d)</span>`;
+        if (w.bucket === 'active_7d') return `<span class="mini-chip green">Activo (${w.days_inactive}d)</span>`;
+        if (w.bucket === 'active_30d') return `<span class="mini-chip cyan">Usado hace ${w.days_inactive}d</span>`;
+        if (w.bucket === 'unused_90d') return `<span class="mini-chip red">Sin uso &gt;90d (${w.days_inactive}d)</span>`;
+        return `<span class="mini-chip yellow">Sin uso &gt;30d (${w.days_inactive}d)</span>`;
+      };
+
+      const stateBadge = w => {
+        if (w.state_code === 1) return '<span class="mini-chip green">Online</span>';
+        if (w.state_code === 0) return '<span class="mini-chip">Offline</span>';
+        return '<span class="mini-chip yellow">Diseño</span>';
+      };
+
+      const wfSvcBadges = w => {
+        const svcs = (w.vantage_services || []).filter(sObj => !sObj.is_core).slice(0, 4);
+        if (!svcs.length) return '';
+        return `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">` +
+          svcs.map(sObj => {
+            const act = ((sObj.actions || [])[0] || {}).name || '';
+            const shortSvc = sObj.service_label.replace('Vantage ', '');
+            return `<span class="mini-chip" style="font-size:13px;padding:1px 6px;color:#7DD3FC;border-color:rgba(56,189,248,0.28);">${esc(shortSvc)}${act ? ' · ' + esc(act) : ''}</span>`;
+          }).join('') +
+        `</div>`;
+      };
+
+      document.getElementById('workflowsTbody').innerHTML = list.map(w => `
+        <tr class="clickable-row" onclick="openWfModal('${esc(w.id)}')" title="Ver ficha completa de ${esc(w.name)}">
+          <td data-label="Workflow">
+            <div class="wf-name-cell">${esc(w.name)}</div>
+            <div class="wf-cat-sub">${esc(w.category)}</div>
+            ${wfSvcBadges(w)}
+          </td>
+          <td data-label="Estado">${stateBadge(w)}</td>
+          <td data-label="Diagnóstico">${bucketBadge(w)}</td>
+          <td data-label="Jobs 24h" class="mono">${fmtNum(w.jobs_24h)}</td>
+          <td data-label="Jobs 7d" class="mono">${fmtNum(w.jobs_7d)}</td>
+          <td data-label="Jobs 30d" class="mono"><strong>${fmtNum(w.jobs_30d)}</strong></td>
+          <td data-label="Tiempo Proc." class="mono">${w.compute_hours_30d} h</td>
+          <td data-label="Duración Prom." class="mono">${w.jobs_30d > 0 ? fmtSec(w.avg_run_sec) : '--'}</td>
+          <td data-label="Fallos / Éxito" class="mono">
+            ${w.failed_30d > 0 ? `<span class="mini-chip red">${w.failed_30d} fallos (${w.success_rate_pct}%)</span>` : (w.jobs_30d > 0 ? '<span class="mini-chip green">100%</span>' : '--')}
+          </td>
+          <td data-label="Última Ref." class="mono" style="font-size:13px;color:var(--text-muted);">
+            ${w.last_job_at ? esc(w.last_job_at) : `Mod: ${esc((w.updated_at || w.created_at || '--').slice(0, 10))}`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openWfModal(wfId) {
+      if (!APP_DATA) return;
+      const w = (APP_DATA.workflows || []).find(x => x.id === wfId);
+      if (!w) return;
+
+      const stateChip = w.state_code === 1
+        ? '<span class="mini-chip green">Online</span>'
+        : (w.state_code === 0 ? '<span class="mini-chip">Offline</span>' : '<span class="mini-chip yellow">Diseño / Pausa</span>');
+      const unusedChip = w.is_online_unused
+        ? `<span class="mini-chip magenta">Encendido sin uso (${w.days_inactive} días inactivo — Candidato a apagar)</span>`
+        : '';
+
+      document.getElementById('wfModalBadges').innerHTML = `
+        ${stateChip}
+        <span class="mini-chip cyan">${esc(w.category)}</span>
+        ${unusedChip}
+      `;
+      document.getElementById('wfModalTitle').textContent = w.name;
+      document.getElementById('wfModalSub').innerHTML =
+        `${w.description ? esc(w.description) + ' · ' : ''}UUID: <span class="mono">${esc(w.id)}</span>`;
+
+      const nodesUsed = w.nodes_used || [];
+      const maxNodeH = Math.max(0.1, ...nodesUsed.map(nu => nu.compute_hours_30d || 0));
+      const nodesHtml = nodesUsed.length ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+          ${nodesUsed.map(nu => `
+            <div class="meter-box">
+              <div class="meter-top"><span>${esc(nu.node)}</span><span class="meter-val">${nu.compute_hours_30d} h</span></div>
+              <div class="bar-track"><div class="bar-fill orange" style="width:${Math.min(100, (nu.compute_hours_30d / maxNodeH) * 100)}%;"></div></div>
+              <div style="font-size:13px;color:var(--text-muted);">${fmtNum(nu.actions_30d)} acciones ejecutadas</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : `<div style="font-size:14px;color:var(--text-muted);">Este workflow no registra ejecución de acciones en nodos durante los últimos 30 días.</div>`;
+
+      const jobs = APP_DATA.jobs || {};
+      const wfClips = [
+        ...(jobs.active || []).filter(j => j.workflow_id === wfId).map(j => ({ ...j, _st: 'En curso' })),
+        ...(jobs.recent_failed || []).filter(j => j.workflow_id === wfId).map(j => ({ ...j, _st: 'Fallido' })),
+        ...(jobs.recent_completed || []).filter(j => j.workflow_id === wfId).map(j => ({ ...j, _st: 'Completado' })),
+      ].slice(0, 15);
+
+      const clipsHtml = wfClips.length ? `
+        <div class="table-container">
+          <table class="tu-table stack-mobile">
+            <thead>
+              <tr><th>Estado</th><th>Clip / Archivo</th><th>Fecha / Hora</th><th>Duración</th><th>Espera Cola</th></tr>
+            </thead>
+            <tbody>
+              ${wfClips.map(c => `
+                <tr>
+                  <td data-label="Estado"><span class="mini-chip ${c._st === 'Fallido' ? 'red' : (c._st === 'En curso' ? 'orange' : 'green')}">${c._st}</span></td>
+                  <td data-label="Clip"><strong>${esc(c.job_name)}</strong></td>
+                  <td data-label="Fecha" class="mono" style="font-size:13px;">${esc(c.updated || c.started)}</td>
+                  <td data-label="Duración" class="mono">${fmtSec(c.run_sec)}</td>
+                  <td data-label="Cola" class="mono">${fmtSec(c.queue_sec)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : `<div style="font-size:14px;color:var(--text-muted);">No hay clips de este workflow dentro de la muestra reciente de entregas/fallos del clúster.</div>`;
+
+      const vServices = w.vantage_services || [];
+      const servicesHtml = vServices.length ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+          ${vServices.map(sv => `
+            <div class="meter-box">
+              <div class="meter-top">
+                <span style="color:${sv.is_core ? 'var(--text-muted)' : '#7DD3FC'};font-weight:800;">${esc(sv.service_label)}</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;">
+                ${(sv.actions || []).map(a => `<span class="mini-chip">${esc(a.name)} ×${a.steps}</span>`).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : `<div style="font-size:14px;color:var(--text-muted);">Sin pasos de servicio registrados en dbo.Method.</div>`;
+
+      document.getElementById('wfModalBody').innerHTML = `
+        <div class="modal-kpi-strip">
+          <div class="meter-box">
+            <div class="meter-top"><span>Jobs (24h / 7d / 30d)</span></div>
+            <div class="mono" style="font-size:17px;font-weight:800;">${fmtNum(w.jobs_24h)} / ${fmtNum(w.jobs_7d)} / ${fmtNum(w.jobs_30d)}</div>
+            <div style="font-size:13px;color:var(--text-muted);">Fallos 24h: ${w.failed_24h || 0} · 7d: ${w.failed_7d || 0}</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-top"><span>Tasa de Éxito (30d)</span></div>
+            <div class="mono" style="font-size:17px;font-weight:800;color:${(w.success_rate_pct ?? 100) >= 95 ? '#86EFAC' : '#FCA5A5'};">${w.success_rate_pct !== null ? w.success_rate_pct + '%' : 'Sin ejecuciones'}</div>
+            <div style="font-size:13px;color:var(--text-muted);">${fmtNum(w.completed_30d)} OK · ${fmtNum(w.failed_30d)} fallos</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-top"><span>Tiempo Proc. &amp; Duración Prom.</span></div>
+            <div class="mono" style="font-size:17px;font-weight:800;">${w.compute_hours_30d} h (30d)</div>
+            <div style="font-size:13px;color:var(--text-muted);">Prom: ${w.jobs_30d > 0 ? fmtSec(w.avg_run_sec) : '--'} · Cola: ${w.jobs_30d > 0 ? fmtSec(w.avg_queue_sec) : '--'}</div>
+          </div>
+          <div class="meter-box">
+            <div class="meter-top"><span>Ciclo de Vida</span></div>
+            <div class="mono" style="font-size:14px;font-weight:700;">Últ. Job: ${esc(w.last_job_at || 'Ninguno')}</div>
+            <div style="font-size:13px;color:var(--text-muted);">Modif: ${esc((w.updated_at || '--').slice(0, 10))} · Creado: ${esc((w.created_at || '--').slice(0, 10))}</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin:0 0 8px;font-size:16px;font-weight:700;">Servicios y Acciones de Vantage Configurados</h3>
+          ${servicesHtml}
+        </div>
+
+        <div>
+          <h3 style="margin:0 0 8px;font-size:16px;font-weight:700;">Nodos Lightspeed donde se ejecutó (Últimos 30 días)</h3>
+          ${nodesHtml}
+        </div>
+
+        <div>
+          <h3 style="margin:0 0 8px;font-size:16px;font-weight:700;">Clips Recientes de este Workflow</h3>
+          ${clipsHtml}
+        </div>
+      `;
+
+      document.getElementById('wfDetailModal').classList.add('open');
+    }
+
+    function closeWfModal() {
+      document.getElementById('wfDetailModal').classList.remove('open');
+    }
+
+    /* =========================================================================
+       COLA EN VIVO COMPACTA & HISTORIAL DE CLIPS
+       ========================================================================= */
+    function renderJobsTables() {
+      if (!APP_DATA) return;
+      const jobs = APP_DATA.jobs || {};
+      const s = APP_DATA.summary || {};
+      const active = jobs.active || [];
+      const liveBox = document.getElementById('liveQueueContainer');
+
+      if (active.length === 0) {
+        liveBox.innerHTML = `
+          <div class="idle-queue-banner">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="status-dot" style="color:var(--tu-green);"></span>
+              <div>
+                <div style="font-weight:800;font-size:16px;color:var(--text);">Cola de transcodificación libre en este instante (0 clips procesándose)</div>
+                <div style="font-size:13px;color:var(--text-muted);">El clúster se encuentra disponible y sin cuellos de botella activos.</div>
+              </div>
+            </div>
+            <div class="pill-group">
+              <span class="mini-chip cyan">${fmtNum(s.active_watchers || 0)} Watch Folders monitoreando orígenes</span>
+              <span class="mini-chip green">${fmtNum(s.jobs_24h || 0)} clips procesados en 24h</span>
+            </div>
+          </div>
+        `;
+      } else {
+        liveBox.innerHTML = `
+          <div class="panel">
+            <div class="panel-hdr">
+              <div class="panel-title-grp">
+                <h2 class="panel-title">Clips en Procesamiento / Cola en este Instante</h2>
+                <div class="panel-subtitle">Transcodificaciones y entregas activas en el clúster Vantage</div>
+              </div>
+              <div class="pill-group">
+                <span class="mini-chip orange">${active.length} clips en curso</span>
+                <span class="mini-chip cyan">${fmtNum(s.active_watchers || 0)} Watch Folders activos</span>
+              </div>
+            </div>
+            <div class="table-container">
+              <table class="tu-table stack-mobile">
+                <thead>
+                  <tr>
+                    <th>Clip / Archivo</th>
+                    <th>Workflow</th>
+                    <th>Categoría</th>
+                    <th>Inicio</th>
+                    <th>Avance</th>
+                    <th>Tiempo Ejecución</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${active.map(j => `
+                    <tr class="clickable-row" onclick="openWfModal('${esc(j.workflow_id)}')">
+                      <td data-label="Clip / Archivo"><strong>${esc(j.job_name)}</strong></td>
+                      <td data-label="Workflow">${esc(j.workflow_name)}</td>
+                      <td data-label="Categoría" style="font-size:13px;color:var(--text-muted);">${esc(j.category)}</td>
+                      <td data-label="Inicio" class="mono">${esc(j.started)}</td>
+                      <td data-label="Avance"><span class="mini-chip orange">${j.progress_pct}%</span></td>
+                      <td data-label="Ejecución" class="mono">${fmtSec(j.run_sec)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      const fq = (document.getElementById('failedSearchInput').value || '').trim().toLowerCase();
+      const failed = (jobs.recent_failed || []).filter(j =>
+        !fq || j.job_name.toLowerCase().includes(fq) || j.workflow_name.toLowerCase().includes(fq) || (j.category || '').toLowerCase().includes(fq)
+      );
+
+      document.getElementById('failedJobsTbody').innerHTML = failed.length ? failed.map(j => `
+        <tr class="clickable-row" onclick="openWfModal('${esc(j.workflow_id)}')" title="Ver workflow ${esc(j.workflow_name)}">
+          <td data-label="Fecha / Hora" class="mono" style="font-size:13px;">${esc(j.updated)}</td>
+          <td data-label="Clip / Trabajo"><strong style="color:#FCA5A5;">${esc(j.job_name)}</strong></td>
+          <td data-label="Workflow / Categoría">
+            <div style="font-size:14px;font-weight:600;">${esc(j.workflow_name)}</div>
+            <div style="font-size:13px;color:var(--text-muted);">${esc(j.category)}</div>
+          </td>
+          <td data-label="Duración" class="mono">${fmtSec(j.run_sec)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">Sin fallos que coincidan con el filtro.</td></tr>`;
+
+      const cq = (document.getElementById('completedSearchInput').value || '').trim().toLowerCase();
+      const done = (jobs.recent_completed || []).filter(j =>
+        !cq || j.job_name.toLowerCase().includes(cq) || j.workflow_name.toLowerCase().includes(cq) || (j.category || '').toLowerCase().includes(cq)
+      );
+
+      document.getElementById('completedJobsTbody').innerHTML = done.length ? done.map(j => `
+        <tr class="clickable-row" onclick="openWfModal('${esc(j.workflow_id)}')" title="Ver workflow ${esc(j.workflow_name)}">
+          <td data-label="Finalizado" class="mono" style="font-size:13px;">${esc(j.updated)}</td>
+          <td data-label="Clip / Trabajo"><strong>${esc(j.job_name)}</strong></td>
+          <td data-label="Workflow / Categoría">
+            <div style="font-size:14px;font-weight:600;">${esc(j.workflow_name)}</div>
+            <div style="font-size:13px;color:var(--text-muted);">${esc(j.category)}</div>
+          </td>
+          <td data-label="Duración" class="mono">${fmtSec(j.run_sec)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">Sin clips que coincidan con el filtro.</td></tr>`;
+    }
+
+    /* =========================================================================
+       RENDERIZADO ÁMBITO 2: INGENIERÍA & INFRAESTRUCTURA
+       ========================================================================= */
+    function renderEngineeringAll() {
+      renderEngNodesSummaryAndChart();
+      renderServiceByNodeSection();
+      renderAlerts();
+      renderNodesCards();
+      if (SNMP_DATA) renderSnmpLiveUI();
+      renderDomainDiagnostics();
+    }
+
+    function setSvcMetricMode(mode) {
+      SVC_METRIC_MODE = mode;
+      document.getElementById('btnSvcHours').classList.toggle('active', mode === 'hours');
+      document.getElementById('btnSvcExecs').classList.toggle('active', mode === 'execs');
+      renderServiceByNodeSection();
+    }
+
+    function setSvcNodeFilter(nodeVal) {
+      SVC_NODE_FILTER = nodeVal;
+      renderServiceByNodeSection();
+    }
+
+    function renderServiceByNodeSection() {
+      if (!APP_DATA) return;
+      const ss = APP_DATA.service_stats || {};
+      const bySvc = (ss.by_service || []).filter(s => !s.is_core);
+      const byNA = (ss.by_node_action || []).filter(r => !r.is_core);
+      const wLbl = winLabelShort();
+
+      document.getElementById('svcByNodeTitle').textContent =
+        `Servicios de Vantage Más Usados por Nodo Lightspeed (${wLbl})`;
+      document.getElementById('thSvcExec').textContent = `Ejecuciones (${wLbl})`;
+      document.getElementById('thSvcHours').textContent = `Tiempo Proc. (${wLbl})`;
+
+      const procNodes = (APP_DATA.nodes || []).filter(n => !n.is_db).map(n => n.hostname.toUpperCase());
+      const pillsBox = document.getElementById('svcNodeFilterPills');
+      pillsBox.innerHTML = [
+        `<button type="button" class="filter-pill ${SVC_NODE_FILTER === 'ALL' ? 'active' : ''}" onclick="setSvcNodeFilter('ALL')">Todos los Nodos</button>`,
+        ...procNodes.map(nh => {
+          const shortName = nh.split('-').slice(0, 2).join('-');
+          return `<button type="button" class="filter-pill ${SVC_NODE_FILTER === nh ? 'active' : ''}" onclick="setSvcNodeFilter('${esc(nh)}')">${esc(shortName)}</button>`;
+        })
+      ].join('');
+
+      const eKey = TIME_WIN === '24h' ? 'exec_24h' : (TIME_WIN === '7d' ? 'exec_7d' : 'exec_30d');
+      const hKey = TIME_WIN === '24h' ? 'hours_24h' : (TIME_WIN === '7d' ? 'hours_7d' : 'hours_30d');
+
+      let tableRows = byNA.filter(r => SVC_NODE_FILTER === 'ALL' || r.node === SVC_NODE_FILTER);
+      tableRows = tableRows.filter(r => (r[eKey] || 0) > 0 || (r[hKey] || 0) > 0);
+      tableRows.sort((a, b) => SVC_METRIC_MODE === 'hours'
+        ? (((b[hKey] || 0) - (a[hKey] || 0)) || ((b[eKey] || 0) - (a[eKey] || 0)))
+        : (((b[eKey] || 0) - (a[eKey] || 0)) || ((b[hKey] || 0) - (a[hKey] || 0)))
+      );
+
+      document.getElementById('serviceByNodeTbody').innerHTML = tableRows.length ? tableRows.map(r => `
+        <tr class="clickable-row" onclick="openWorkflowFilter('all', '', '${esc(r.service_label).replace(/'/g, "\\'")}')" title="Ver workflows que usan ${esc(r.service_label)}">
+          <td data-label="Acción / Servicio">
+            <div style="font-weight:700;color:var(--text);">${esc(r.action)}</div>
+            <div style="font-size:13px;color:#7DD3FC;">${esc(r.service_label)}</div>
+          </td>
+          <td data-label="Nodo" class="mono" style="font-size:13px;">${esc(r.node)}</td>
+          <td data-label="Ejecuciones" class="mono">${fmtNum(r[eKey])}</td>
+          <td data-label="Tiempo Proc." class="mono"><strong>${r[hKey]} h</strong></td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">Sin actividad de servicios en este filtro.</td></tr>`;
+
+      if (ACTIVE_TAB === 'eng-nodes' && typeof Chart !== 'undefined' && procNodes.length && bySvc.length) {
+        const topSvcs = bySvc.slice(0, 7);
+        const svcColors = [
+          'rgba(255, 89, 0, 0.85)',
+          'rgba(202, 33, 115, 0.82)',
+          'rgba(56, 189, 248, 0.82)',
+          'rgba(255, 200, 10, 0.82)',
+          'rgba(63, 185, 80, 0.82)',
+          'rgba(168, 85, 247, 0.80)',
+          'rgba(154, 161, 174, 0.65)',
+        ];
+
+        const datasets = topSvcs.map((sv, idx) => ({
+          label: `${sv.service_label} (${(sv.top_actions || [])[0] || ''})`,
+          data: procNodes.map(nh => {
+            const bn = (sv.by_node || {})[nh] || {};
+            return SVC_METRIC_MODE === 'hours' ? (bn[hKey] || 0) : (bn[eKey] || 0);
+          }),
+          backgroundColor: svcColors[idx % svcColors.length],
+          borderRadius: 4,
+        }));
+
+        const ctx = document.getElementById('serviceByNodeChart').getContext('2d');
+        if (chartServiceNodes) chartServiceNodes.destroy();
+        chartServiceNodes = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: procNodes,
+            datasets,
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: '#F1F3F5', font: { size: 13 }, boxWidth: 14 } }
+            },
+            scales: {
+              x: { stacked: true, ticks: { color: '#F1F3F5', font: { size: 13 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+              y: {
+                stacked: true,
+                title: { display: true, text: SVC_METRIC_MODE === 'hours' ? 'Tiempo de Procesamiento (h)' : 'Acciones Ejecutadas', color: '#9AA1AE', font: { size: 13 } },
+                ticks: { color: '#9AA1AE', font: { size: 13 } },
+                grid: { color: 'rgba(255,255,255,0.06)' }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function toggleSnmpPause() {
+      SNMP_PAUSED = !SNMP_PAUSED;
+      document.getElementById('btnPauseSnmp').textContent = SNMP_PAUSED ? 'Reanudar 5s' : 'Pausar 5s';
+      document.getElementById('snmpStatusBadge').classList.toggle('degraded', SNMP_PAUSED);
+      if (!SNMP_PAUSED) pollSnmpOnce();
+    }
+
+    async function pollSnmpOnce() {
+      if (SNMP_PAUSED || document.visibilityState === 'hidden') return;
+      try {
+        const res = await fetch('api/snmp', { cache: 'no-store' });
+        if (!res.ok) return;
+        SNMP_DATA = await res.json();
+        renderSnmpLiveUI();
+      } catch (e) {}
+    }
+
+    function renderSnmpLiveUI() {
+      if (!SNMP_DATA) return;
+      const hostsMap = SNMP_DATA.hosts || {};
+      const badge = document.getElementById('snmpStatusBadge');
+      const allUp = SNMP_DATA.online_count === SNMP_DATA.total_count && SNMP_DATA.total_count > 0;
+      badge.classList.toggle('degraded', !allUp || SNMP_PAUSED);
+      document.getElementById('snmpStatusText').textContent = SNMP_PAUSED
+        ? `SNMP PAUSADO (${SNMP_DATA.time_short || '--'})`
+        : `${SNMP_DATA.online_count || 0}/${SNMP_DATA.total_count || 5} SNMP · ${SNMP_DATA.poll_ms || 0} ms · ${SNMP_DATA.time_short || '--'}`;
+
+      const hostList = Object.values(hostsMap).sort((a, b) => (b.is_db ? 1 : 0) - (a.is_db ? 1 : 0) || String(a.hostname).localeCompare(String(b.hostname)));
+      document.getElementById('snmpLiveHostsTbody').innerHTML = hostList.map(h => {
+        if (!h.online) {
+          return `<tr><td data-label="Servidor"><strong>${esc(h.hostname)}</strong></td><td colspan="4" style="color:#FCA5A5;">Sin respuesta UDP :161</td></tr>`;
+        }
+        const stopped = h.win_services_stopped || [];
+        const svcBadge = stopped.length === 0
+          ? `<span class="mini-chip green">${h.win_services_ok || 0}/${h.win_services_total || 0} Svcs OK</span>`
+          : `<span class="mini-chip red" title="${esc(stopped.join(', '))}">Caído: ${esc(stopped[0])}</span>`;
+        const linkBadge = (h.ports_10g_up || 0) > 0
+          ? `<span class="mini-chip cyan">${h.ports_10g_up}×10GbE</span>`
+          : `<span class="mini-chip yellow">${h.max_link_mbps || 0}M</span>`;
+        const errDropTxt = (h.net_errors || 0) > 0
+          ? `<span style="color:#FCA5A5;">${fmtNum(h.net_errors)} err</span>`
+          : `<span style="color:var(--text-muted);font-size:13px;">0 err · ${fmtNum(h.net_discards || 0)} drops</span>`;
+        const retransCls = (h.tcp_retrans_per_sec || 0) >= 5 ? 'color:#FCA5A5;font-weight:700;' : 'color:var(--text-muted);';
+
+        return `
+          <tr>
+            <td data-label="Servidor">
+              <strong>${esc(h.hostname)}</strong>
+              <div class="mono" style="font-size:13px;color:var(--text-muted);">${esc(h.ip)}</div>
+            </td>
+            <td data-label="RTT & Enlace" class="mono">
+              <span class="mini-chip green">${h.latency_ms} ms</span> ${linkBadge}
+            </td>
+            <td data-label="CPU Vivo" class="mono"><strong>${h.cpu_pct}%</strong> <span style="color:var(--text-muted);font-size:13px;">(pico ${h.cpu_max_thread_pct}%)</span></td>
+            <td data-label="Red 10GbE" class="mono">
+              <div><span style="color:#7DD3FC;">RX ${h.rx_mbps.toFixed(2)}</span> · <span style="color:#FDBA74;">TX ${h.tx_mbps.toFixed(2)} Mbps</span></div>
+              <div>${errDropTxt}</div>
+            </td>
+            <td data-label="TCP & Servicios" class="mono">
+              <div style="margin-bottom:3px;">${svcBadge}</div>
+              <div style="font-size:13px;"><span style="color:var(--text);">${h.tcp_established || 0} TCP</span> · <span style="${retransCls}">${h.tcp_retrans_per_sec || 0} retr/s</span></div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Actualizar barras y métricas en vivo dentro de las 5 tarjetas de servidor sin cerrar acordeones SOA
+      Object.entries(hostsMap).forEach(([ip, h]) => {
+        if (!h.online) return;
+        const card = document.querySelector(`.node-card[data-node-ip="${ip}"]`);
+        if (!card) return;
+        const cpuVal = card.querySelector('[data-live="cpu-val"]');
+        const cpuBar = card.querySelector('[data-live="cpu-bar"]');
+        if (cpuVal) cpuVal.textContent = `${h.cpu_pct}%`;
+        if (cpuBar) {
+          cpuBar.style.width = `${Math.min(100, h.cpu_pct)}%`;
+          cpuBar.className = 'bar-fill ' + (h.cpu_pct >= 85 ? 'crit' : (h.cpu_pct >= 60 ? 'orange' : ''));
+        }
+        if (h.ram) {
+          const ramLbl = card.querySelector('[data-live="ram-lbl"]');
+          const ramVal = card.querySelector('[data-live="ram-val"]');
+          const ramBar = card.querySelector('[data-live="ram-bar"]');
+          if (ramLbl) ramLbl.textContent = `RAM (${h.ram.free_gb} GB libres)`;
+          if (ramVal) ramVal.textContent = `${h.ram.used_gb}/${h.ram.total_gb} GB`;
+          if (ramBar) ramBar.style.width = `${Math.min(100, h.ram.used_pct)}%`;
+        }
+        const netChip = card.querySelector('[data-live="snmp-net-chip"]');
+        if (netChip) {
+          netChip.textContent = `SNMP ${h.latency_ms}ms · RX ${h.rx_mbps.toFixed(2)} / TX ${h.tx_mbps.toFixed(2)} Mbps`;
+        }
+      });
+
+      if (ACTIVE_TAB === 'eng-nodes' && typeof Chart !== 'undefined') {
+        const hist = SNMP_DATA.history || [];
+        const ctx = document.getElementById('snmpLiveChart').getContext('2d');
+        const labels = hist.map(p => p.ts);
+        const rxSeries = hist.map(p => p.cluster_rx_mbps);
+        const txSeries = hist.map(p => p.cluster_tx_mbps);
+        const cpuSeries = hist.map(p => p.cluster_cpu_pct);
+
+        if (chartSnmpLive) {
+          chartSnmpLive.data.labels = labels;
+          chartSnmpLive.data.datasets[0].data = rxSeries;
+          chartSnmpLive.data.datasets[1].data = txSeries;
+          chartSnmpLive.data.datasets[2].data = cpuSeries;
+          chartSnmpLive.update('none');
+        } else {
+          chartSnmpLive = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: 'Red Clúster RX (Mbps)',
+                  data: rxSeries,
+                  borderColor: '#38BDF8',
+                  backgroundColor: 'rgba(56, 189, 248, 0.14)',
+                  fill: true,
+                  borderWidth: 2,
+                  pointRadius: 2,
+                  tension: 0.25,
+                  yAxisID: 'y',
+                },
+                {
+                  label: 'Red Clúster TX (Mbps)',
+                  data: txSeries,
+                  borderColor: '#FF5900',
+                  backgroundColor: 'rgba(255, 89, 0, 0.12)',
+                  fill: true,
+                  borderWidth: 2,
+                  pointRadius: 2,
+                  tension: 0.25,
+                  yAxisID: 'y',
+                },
+                {
+                  label: 'CPU Prom. Nodos (%)',
+                  data: cpuSeries,
+                  borderColor: '#3FB950',
+                  borderDash: [4, 4],
+                  borderWidth: 2,
+                  pointRadius: 1.5,
+                  tension: 0.25,
+                  yAxisID: 'y1',
+                }
+              ]
+            },
+            options: {
+              animation: false,
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: '#F1F3F5', font: { size: 13 } } } },
+              scales: {
+                x: { ticks: { color: '#9AA1AE', font: { size: 13 }, maxTicksLimit: 8 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                y: { position: 'left', beginAtZero: true, title: { display: true, text: 'Mbps', color: '#7DD3FC', font: { size: 13 } }, ticks: { color: '#9AA1AE', font: { size: 13 } }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                y1: { position: 'right', min: 0, max: 100, title: { display: true, text: 'CPU %', color: '#86EFAC', font: { size: 13 } }, ticks: { color: '#86EFAC', font: { size: 13 } }, grid: { drawOnChartArea: false } }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    function renderEngNodesSummaryAndChart() {
+      const s = APP_DATA.summary || {};
+      const wLbl = winLabelShort();
+
+      document.getElementById('kpiEngHealthVal').textContent = `${s.servers_online || 0}/${s.servers_total || 5} Online`;
+      document.getElementById('kpiEngHealthSub').innerHTML =
+        `<span class="mini-chip green">${s.soa_services_online || 0}/${s.soa_services_total || 0} SOA</span><span>${esc(s.vantage_version || '')}</span>`;
+
+      const procNodes = (APP_DATA.nodes || []).filter(n => !n.is_db);
+      let busiest = null;
+      procNodes.forEach(n => {
+        const m = getNodeWindowMetrics(n);
+        if (!busiest || m.hours > busiest.m.hours) busiest = { n, m };
+      });
+
+      document.getElementById('kpiEngBusyLbl').textContent = `Nodo con Mayor Carga (${wLbl})`;
+      document.getElementById('kpiEngBusyVal').textContent = busiest ? busiest.n.hostname : '--';
+      document.getElementById('kpiEngBusySub').innerHTML = busiest
+        ? `<span class="mini-chip orange">${busiest.m.hours} h</span><span>${busiest.m.share}% del clúster · ${fmtNum(busiest.m.actions)} acc.</span>`
+        : '--';
+
+      document.getElementById('kpiEngGpuVal').textContent = `${s.gpus_total || 0} GPUs · ${s.gpu_avg_temp_c || 0}°C`;
+      document.getElementById('kpiEngGpuSub').innerHTML =
+        `<span class="mini-chip cyan">${s.gpus_active || 0} activas ahora</span><span>6 WDDM · 2 TCC</span>`;
+
+      document.getElementById('kpiEngAlertsVal').textContent = `${s.alerts_critical || 0} Críticas · ${s.alerts_warning || 0} Avisos`;
+      document.getElementById('kpiEngAlertsSub').innerHTML =
+        `<span class="mini-chip ${(s.alerts_critical || 0) > 0 ? 'red' : 'green'}">SSD / RMA</span><span class="mini-chip green">NTP 10.9.20.170</span>`;
+
+      if (ACTIVE_TAB === 'eng-nodes') {
+        renderNodeChart();
+      }
+    }
+
+    function setAlertFilter(sev) {
+      ALERT_SEV_FILTER = sev;
+      document.querySelectorAll('#engAlertsPanel .filter-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.asev === sev);
+      });
+      if (ALERTS_COLLAPSED) toggleAlertsCollapse();
+      renderAlerts();
+    }
+
+    function toggleAlertsCollapse() {
+      ALERTS_COLLAPSED = !ALERTS_COLLAPSED;
+      document.getElementById('alertsGrid').classList.toggle('collapsed', ALERTS_COLLAPSED);
+      document.getElementById('btnToggleAlerts').textContent = ALERTS_COLLAPSED ? 'Expandir' : 'Contraer';
+    }
+
+    function renderAlerts() {
+      const allAlerts = APP_DATA.alerts || [];
+      const filtered = ALERT_SEV_FILTER === 'all' ? allAlerts : allAlerts.filter(a => a.severity === ALERT_SEV_FILTER);
+      const grid = document.getElementById('alertsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="alert-item info"><div><div class="alert-title">Sin hallazgos en esta severidad</div><div class="alert-detail">No existen alertas activas para el filtro seleccionado.</div></div></div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(a => {
+        const badgeCls = a.severity === 'critical' ? 'red' : (a.severity === 'warning' ? 'yellow' : 'cyan');
+        return `
+          <div class="alert-item ${esc(a.severity)}">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                <span class="mini-chip ${badgeCls}">${esc(a.category)}</span>
+                <span class="mono" style="font-size:13px;color:var(--text-muted);">${esc(a.host)}</span>
+              </div>
+              <div class="alert-title">${esc(a.title)}</div>
+              <div class="alert-detail">${esc(a.detail)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderNodeChart() {
+      const procNodes = (APP_DATA.nodes || []).filter(n => !n.is_db);
+      if (!procNodes.length || typeof Chart === 'undefined') return;
+      const wLbl = winLabelShort();
+      document.getElementById('engNodeChartTitle').textContent = `Balanceo de Carga Física entre Nodos Lightspeed G10 (${wLbl})`;
+
+      const ctx = document.getElementById('nodeLoadChart').getContext('2d');
+      if (chartNodes) chartNodes.destroy();
+      chartNodes = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: procNodes.map(n => `${n.hostname} (${n.ip})`),
+          datasets: [
+            {
+              label: `Tiempo de Procesamiento en horas (${wLbl})`,
+              data: procNodes.map(n => getNodeWindowMetrics(n).hours),
+              backgroundColor: 'rgba(255, 89, 0, 0.78)',
+              borderColor: '#FF5900',
+              borderWidth: 1.5,
+              borderRadius: 6,
+            },
+            {
+              label: `Miles de Acciones (${wLbl})`,
+              data: procNodes.map(n => +(getNodeWindowMetrics(n).actions / 1000).toFixed(1)),
+              backgroundColor: 'rgba(56, 189, 248, 0.62)',
+              borderColor: '#38BDF8',
+              borderWidth: 1.5,
+              borderRadius: 6,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#F1F3F5', font: { size: 13 } } } },
+          scales: {
+            x: { ticks: { color: '#F1F3F5', font: { size: 13 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            y: { ticks: { color: '#9AA1AE', font: { size: 13 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+    }
+
+    function renderNodesCards() {
+      const nodes = APP_DATA.nodes || [];
+      const busiestHost = ((APP_DATA.summary || {}).busiest_node || {}).hostname;
+
+      document.getElementById('nodesCardsContainer').innerHTML = nodes.map(n => {
+        const isBusy = n.hostname === busiestHost;
+        const cVol = n.c_drive;
+        const dVol = n.d_drive;
+        const cPct = cVol ? cVol.UsedPct : 0;
+        const dPct = dVol ? dVol.UsedPct : 0;
+        const cBarCls = cPct >= 85 ? 'crit' : (cPct >= 75 ? 'warn' : 'cyan');
+        const dBarCls = dPct >= 85 ? 'crit' : (dPct >= 60 ? 'warn' : 'green');
+        const ioTot = (n.os_disk || {}).io_errors_total || 0;
+        const coreMis = !n.is_db && n.registered_cores > 0 && n.physical_cores > n.registered_cores;
+
+        const gpusHtml = (n.gpus || []).length ? `
+          <div class="gpu-list">
+            ${(n.gpus || []).map(g => `
+              <div class="gpu-box">
+                <div class="gpu-title">
+                  <span>GPU ${g.index} · ${esc(g.name.replace('NVIDIA ', ''))}</span>
+                  <span class="mini-chip ${String(g.mode).toUpperCase() === 'TCC' ? 'yellow' : 'cyan'}" style="padding:1px 6px;">${esc(g.mode)}</span>
+                </div>
+                <div class="mono" style="color:var(--text-muted);">Uso: <strong style="color:var(--text);">${g.util_pct}%</strong> · Temp: <strong style="color:${g.temp_c >= 75 ? '#FCA5A5' : '#86EFAC'};">${g.temp_c}°C</strong> · ${g.power_w}W</div>
+                <div class="mono" style="color:var(--text-muted);">VRAM: ${Math.round(g.mem_used_mib)} / ${Math.round(g.mem_total_mib)} MiB · PCIe Gen${esc(g.pcie_gen)} x${esc(g.pcie_width)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
+        const soaHtml = (n.soa_services || []).length ? `
+          <details class="soa-details">
+            <summary>Ver los ${n.soa_services_online}/${n.soa_services_total} servicios SOA registrados en este nodo</summary>
+            <div class="soa-chips">
+              ${n.soa_services.map(sv => `<span class="mini-chip ${sv.online ? 'green' : 'red'}">${esc(sv.type)}</span>`).join('')}
+            </div>
+          </details>
+        ` : '';
+
+        const topSvcsHtml = (n.top_services_30d || []).length ? `
+          <div style="background:#14171D;border:1px solid var(--border);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:5px;">
+            <div style="font-size:13px;font-weight:700;color:var(--text-muted);">Servicios Vantage más demandados en este nodo (30d)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${n.top_services_30d.map(ts => `<span class="mini-chip cyan">${esc(ts.service_label.replace('Vantage ', ''))}: ${ts.hours_30d} h (${fmtNum(ts.exec_30d)})</span>`).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <article class="node-card tu-spotlight ${isBusy ? 'busiest' : ''}" data-node-ip="${esc(n.ip)}">
+            <div class="node-hdr">
+              <div>
+                <div class="node-name">
+                  <span>${esc(n.hostname)}</span>
+                  <span class="node-ip">${esc(n.ip)}</span>
+                  ${isBusy ? '<span class="mini-chip orange">MAYOR CARGA</span>' : ''}
+                </div>
+                <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">
+                  ${esc(n.role)} · ${esc(n.model)} · S/N <span class="mono">${esc(n.serial_number || '--')}</span>
+                </div>
+              </div>
+              <span class="mini-chip ${n.online ? 'green' : 'red'}">${n.online ? 'ONLINE' : 'OFFLINE'}</span>
+            </div>
+
+            <div class="meter-grid">
+              <div class="meter-box">
+                <div class="meter-top"><span>CPU Real (${n.physical_cores}c/${n.logical_cores}t)</span><span class="meter-val" data-live="cpu-val">${n.cpu_pct}%</span></div>
+                <div class="bar-track"><div class="bar-fill ${n.cpu_pct >= 85 ? 'crit' : (n.cpu_pct >= 60 ? 'orange' : '')}" data-live="cpu-bar" style="width:${Math.min(100, n.cpu_pct)}%;"></div></div>
+              </div>
+              <div class="meter-box">
+                <div class="meter-top"><span data-live="ram-lbl">RAM (${n.ram_free_gb} GB libres)</span><span class="meter-val" data-live="ram-val">${n.ram_used_gb}/${n.ram_total_gb} GB</span></div>
+                <div class="bar-track"><div class="bar-fill ${n.ram_pct >= 85 ? 'crit' : 'green'}" data-live="ram-bar" style="width:${Math.min(100, n.ram_pct)}%;"></div></div>
+              </div>
+              <div class="meter-box">
+                <div class="meter-top"><span>Disco OS C: (${cVol ? cVol.FreeGB + ' GB libres' : '--'})</span><span class="meter-val">${cPct}%</span></div>
+                <div class="bar-track"><div class="bar-fill ${cBarCls}" style="width:${Math.min(100, cPct)}%;"></div></div>
+              </div>
+              ${dVol ? `
+              <div class="meter-box">
+                <div class="meter-top"><span>RAID D:\\Media (${dVol.FreeGB} GB libres)</span><span class="meter-val">${dPct}%</span></div>
+                <div class="bar-track"><div class="bar-fill ${dBarCls}" style="width:${Math.min(100, dPct)}%;"></div></div>
+              </div>` : `
+              <div class="meter-box">
+                <div class="meter-top"><span>Tiempo Activo (Uptime)</span><span class="meter-val">${Math.round((n.uptime_hours || 0) / 24)} días</span></div>
+                <div class="bar-track"><div class="bar-fill green" style="width:100%;"></div></div>
+              </div>`}
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:7px;">
+              <span class="mini-chip green" data-live="snmp-net-chip">SNMP 10GbE activo</span>
+              ${!n.is_db ? `<span class="mini-chip orange">30d: ${n.compute_hours_30d} h (${n.cluster_share_pct}%)</span>` : '<span class="mini-chip cyan">SQL Server (VANTAGE) Activo</span>'}
+              ${!n.is_db ? `<span class="mini-chip cyan">7d: ${n.compute_hours_7d || 0} h · 24h: ${n.compute_hours_24h || 0} h</span>` : ''}
+              ${!n.is_db ? `<span class="mini-chip ${coreMis ? 'yellow' : 'green'}">Cores Vantage: ${n.registered_cores}/${n.physical_cores}</span>` : ''}
+              ${!n.is_db ? `<span class="mini-chip ${n.avid_fos_ok ? 'green' : 'yellow'}">Cliente NEXIS: ${n.avid_fos_ok ? 'Activo' : 'Detenido'}</span>` : ''}
+              <span class="mini-chip ${n.ntp && n.ntp.ok ? 'green' : 'yellow'}">NTP ${n.ntp ? n.ntp.drift_sec + 's' : '--'}</span>
+              ${ioTot > 0 ? `<span class="mini-chip red">SSD S/N ${esc(n.os_disk.serial)}: ${ioTot} err I/O</span>` : `<span class="mini-chip green">SSD C: Sano (0 err I/O)</span>`}
+            </div>
+
+            ${topSvcsHtml}
+            ${gpusHtml}
+            ${soaHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderDomainDiagnostics() {
+      if (!APP_DATA) return;
+      const diag = APP_DATA.domain_diagnostics || {};
+      const lic = diag.license || {};
+      const db = diag.database || {};
+
+      const dLeft = lic.days_to_maintenance_expiration;
+      document.getElementById('licenseCardsGrid').innerHTML = `
+        <div class="meter-box">
+          <div class="meter-top"><span>Esquema de Licenciamiento</span></div>
+          <div class="mono" style="font-weight:700;font-size:15px;">Dominio Array · ${esc(lic.expiration || 'Perpetua')}</div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-top"><span>Vencimiento Soporte / Mantenimiento</span></div>
+          <div><span class="mini-chip ${dLeft !== null && dLeft <= 30 ? 'yellow' : 'green'}">${esc(lic.maintenance_expiration || '--')} (${dLeft ?? '--'} días)</span></div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-top"><span>Nodos Autorizados en Array</span></div>
+          <div class="mono" style="font-weight:700;font-size:16px;">4 / ${lic.max_machines || 4} Máquinas (${esc(lic.expiration || 'Perpetua')})</div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-top"><span>Módulos / Features Activos</span></div>
+          <div class="mono" style="font-weight:700;font-size:16px;">${lic.features_count || 0} Licencias de Función</div>
+        </div>
+      `;
+
+      document.getElementById('sqlHealthGrid').innerHTML = `
+        <div class="meter-box">
+          <div class="meter-top"><span>Instancia SQL Maestra</span></div>
+          <div class="mono" style="font-weight:700;">${esc(db.instance || '--')} (${esc(db.state || '--')})</div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-top"><span>Tamaño Datos (.mdf) / Log (.ldf)</span></div>
+          <div class="mono" style="font-weight:700;">${db.mdf_gb || 0} GB datos · ${db.ldf_gb || 0} GB log</div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-top"><span>Recuperación / Log Reuse Wait</span></div>
+          <div><span class="mini-chip cyan">${esc(db.recovery_model || '--')}</span> <span class="mini-chip">${esc(db.log_reuse_wait || '--')}</span></div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-top"><span>Último Backup Completo SQL</span></div>
+          <div class="mono" style="font-weight:700;">${esc(db.last_full_backup || '--')} ${db.backup_age_days !== null && db.backup_age_days !== undefined ? `(${db.backup_age_days}d)` : ''}</div>
+        </div>
+      `;
+
+      document.getElementById('errorSummaryTbody').innerHTML = (diag.error_summary_7d || []).map(es => {
+        const cls = es.level === 1 ? 'red' : (es.level === 2 ? 'yellow' : 'cyan');
+        return `
+          <tr>
+            <td data-label="Nivel"><span class="mini-chip ${cls}">${esc(es.level_label)}</span></td>
+            <td data-label="Servicio"><strong>${esc(es.source)}</strong></td>
+            <td data-label="Eventos" class="mono">${fmtNum(es.count)}</td>
+            <td data-label="Último" class="mono" style="font-size:13px;">${esc(es.latest)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const eq = (document.getElementById('errLogSearch').value || '').trim().toLowerCase();
+      const errs = (diag.recent_errors || []).filter(e =>
+        !eq || e.message.toLowerCase().includes(eq) || e.source.toLowerCase().includes(eq) || e.node.toLowerCase().includes(eq)
+      );
+
+      document.getElementById('domainErrorsTbody').innerHTML = errs.map(e => {
+        const cls = e.level === 1 ? 'red' : (e.level === 2 ? 'yellow' : 'cyan');
+        return `
+          <tr>
+            <td data-label="Fecha / Hora" class="mono" style="font-size:13px;white-space:nowrap;">${esc(e.created)}</td>
+            <td data-label="Nivel"><span class="mini-chip ${cls}">${esc(e.level_label)}</span></td>
+            <td data-label="Servicio"><strong>${esc(e.source)}</strong></td>
+            <td data-label="Nodo" class="mono" style="font-size:13px;">${esc(e.node)}</td>
+            <td data-label="Mensaje" style="font-size:13px;max-width:560px;word-break:break-word;">${esc(e.message)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Carga inicial, refresco general cada 60s y telemetría SNMP en vivo cada 5s cuando Ingeniería está activa
+    fetchTelemetry();
+    setInterval(fetchTelemetry, 60000);
+    setInterval(() => {
+      if (ACTIVE_SCOPE === 'eng') pollSnmpOnce();
+    }, 5000);
+  </script>
+</body>
+</html>
