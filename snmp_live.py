@@ -17,10 +17,16 @@ from datetime import datetime
 
 from collector import load_secrets
 
-# OIDs estándar RFC1213 / HOST-RESOURCES-MIB / IF-MIB (64-bit HC counters)
+try:
+    import winrm
+except ImportError:
+    winrm = None
+
+# OIDs estándar RFC1213 / HOST-RESOURCES-MIB / IF-MIB (64-bit HC counters) / IP-MIB
 OID_SYS_UPTIME = "1.3.6.1.2.1.1.3.0"
 OID_HR_SYS_UPTIME = "1.3.6.1.2.1.25.1.1.0"
 OID_SYS_NAME = "1.3.6.1.2.1.1.5.0"
+OID_IP_ADENT_IFINDEX = "1.3.6.1.2.1.4.20.1.2"
 OID_HR_PROC_LOAD = "1.3.6.1.2.1.25.3.3.1.2"
 OID_HR_STOR_DESCR = "1.3.6.1.2.1.25.2.3.1.3"
 OID_HR_STOR_UNIT = "1.3.6.1.2.1.25.2.3.1.4"
@@ -330,11 +336,15 @@ def snmp_walk_subtree(sock, ip, community, root_oid, max_rep=32, timeout=1.2, po
 # MOTOR DE SONDEO CONTINUO CADA 5 SEGUNDOS (SNMP LIVE POLLER)
 # ============================================================================
 class SnmpLivePoller:
-    def __init__(self, interval_sec=5.0, history_len=60):
+    def __init__(self, interval_sec=5.0, history_len=60, gpu_interval_sec=10.0):
         self.interval_sec = interval_sec
+        self.gpu_interval_sec = gpu_interval_sec
         self._lock = threading.Lock()
+        self._gpu_lock = threading.Lock()
         self._meta_cache = {}  # ip -> {discovered_at, stor_map, nic_map}
         self._prev_counters = {}  # ip -> {mono_ts, nics: {if_idx: (in_oct, out_oct)}}
+        self._gpu_cache = {}  # ip -> gpu_live dict
+        self._winrm_sessions = {}  # ip -> winrm.Session
         self._latest = {
             "enabled": True,
             "interval_sec": interval_sec,
@@ -345,6 +355,8 @@ class SnmpLivePoller:
             "cluster_cpu_pct": 0.0,
             "cluster_rx_mbps": 0.0,
             "cluster_tx_mbps": 0.0,
+            "cluster_10_9_20_rx_mbps": 0.0,
+            "cluster_10_9_20_tx_mbps": 0.0,
             "hosts": {},
         }
         self._history = deque(maxlen=history_len)
@@ -356,6 +368,139 @@ class SnmpLivePoller:
         self._started = True
         t = threading.Thread(target=self._loop, daemon=True)
         t.start()
+        if winrm is not None:
+            tg = threading.Thread(target=self._gpu_loop, daemon=True)
+            tg.start()
+
+    def _get_gpu_cached(self, ip):
+        with self._gpu_lock:
+            val = self._gpu_cache.get(ip)
+            return dict(val) if val else None
+
+    def _poll_gpu_one_node(self, node_cfg):
+        ip = node_cfg["ip"]
+        sess = self._winrm_sessions.get(ip)
+        if sess is None:
+            sess = winrm.Session(
+                f"http://{ip}:5985/wsman",
+                auth=(node_cfg["user"], node_cfg["password"]),
+                transport="ntlm",
+                read_timeout_sec=8,
+                operation_timeout_sec=6,
+            )
+            self._winrm_sessions[ip] = sess
+        cmd = (
+            r'cmd /c ""C:\Program Files\NVIDIA Corporation\NVSMI\nvidia-smi.exe" '
+            r'--query-gpu=index,name,utilization.gpu,memory.used,memory.total,temperature.gpu '
+            r'--format=csv,noheader,nounits & '
+            r'"C:\Program Files\NVIDIA Corporation\NVSMI\nvidia-smi.exe" dmon -c 1 -s u"'
+        )
+        try:
+            r = sess.run_cmd(cmd)
+            out = r.std_out.decode("utf-8", errors="replace").strip()
+            if not out:
+                return None
+            q_map = {}
+            d_map = {}
+            in_dmon = False
+            for raw_ln in out.splitlines():
+                ln = raw_ln.strip()
+                if not ln:
+                    continue
+                if ln.startswith("#"):
+                    in_dmon = True
+                    continue
+                if not in_dmon and "," in ln:
+                    parts = [p.strip() for p in ln.split(",")]
+                    if len(parts) >= 6 and parts[0].isdigit():
+                        idx = int(parts[0])
+                        q_map[idx] = {
+                            "index": idx,
+                            "name": parts[1].replace("NVIDIA ", "").strip(),
+                            "sm_pct": float(parts[2] or 0),
+                            "mem_used_mib": float(parts[3] or 0),
+                            "mem_total_mib": float(parts[4] or 0),
+                            "temp_c": float(parts[5] or 0),
+                        }
+                else:
+                    cols = ln.split()
+                    if len(cols) >= 5 and cols[0].isdigit():
+                        idx = int(cols[0])
+                        def _num(s):
+                            return float(s) if s.replace(".", "", 1).isdigit() else 0.0
+                        d_map[idx] = {
+                            "sm_pct": _num(cols[1]),
+                            "mem_ctrl_pct": _num(cols[2]),
+                            "enc_pct": _num(cols[3]),
+                            "dec_pct": _num(cols[4]),
+                        }
+            if not q_map:
+                return None
+            gpus = []
+            for idx in sorted(q_map.keys()):
+                q = q_map[idx]
+                d = d_map.get(idx, {})
+                sm = max(q["sm_pct"], d.get("sm_pct", 0.0))
+                enc = d.get("enc_pct", 0.0)
+                dec = d.get("dec_pct", 0.0)
+                act = max(sm, enc, dec)
+                gpus.append({
+                    "index": idx,
+                    "name": q["name"],
+                    "sm_pct": round(sm, 1),
+                    "enc_pct": round(enc, 1),
+                    "dec_pct": round(dec, 1),
+                    "active_pct": round(act, 1),
+                    "mem_used_mib": round(q["mem_used_mib"], 1),
+                    "mem_total_mib": round(q["mem_total_mib"], 1),
+                    "temp_c": int(round(q["temp_c"])),
+                })
+            vram_used_gb = round(sum(g["mem_used_mib"] for g in gpus) / 1024.0, 2)
+            vram_total_gb = round(sum(g["mem_total_mib"] for g in gpus) / 1024.0, 1)
+            return {
+                "updated_at": datetime.now().strftime("%H:%M:%S"),
+                "gpu_count": len(gpus),
+                "model": gpus[0]["name"] if gpus else "GPU",
+                "active_pct": round(max(g["active_pct"] for g in gpus), 1),
+                "avg_pct": round(sum(g["active_pct"] for g in gpus) / len(gpus), 1),
+                "sm_pct": round(max(g["sm_pct"] for g in gpus), 1),
+                "enc_pct": round(max(g["enc_pct"] for g in gpus), 1),
+                "dec_pct": round(max(g["dec_pct"] for g in gpus), 1),
+                "vram_used_gb": vram_used_gb,
+                "vram_total_gb": vram_total_gb,
+                "vram_pct": round((vram_used_gb / vram_total_gb) * 100.0, 1) if vram_total_gb > 0 else 0.0,
+                "max_temp_c": max(g["temp_c"] for g in gpus),
+                "gpus": gpus,
+            }
+        except Exception:
+            self._winrm_sessions.pop(ip, None)
+            return None
+
+    def poll_gpus_once(self):
+        if winrm is None:
+            return
+        try:
+            secrets = load_secrets()
+            nodes = secrets.get("nodes", [])
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(nodes))) as ex:
+                futs = {ex.submit(self._poll_gpu_one_node, n): n["ip"] for n in nodes}
+                for f in concurrent.futures.as_completed(futs):
+                    ip = futs[f]
+                    res = f.result()
+                    if res is not None:
+                        with self._gpu_lock:
+                            self._gpu_cache[ip] = res
+                        with self._lock:
+                            if ip in self._latest.get("hosts", {}):
+                                self._latest["hosts"][ip]["gpu_live"] = res
+        except Exception:
+            pass
+
+    def _gpu_loop(self):
+        self.poll_gpus_once()
+        while True:
+            time.sleep(self.gpu_interval_sec)
+            self.poll_gpus_once()
 
     def get_snapshot(self):
         with self._lock:
@@ -385,6 +530,11 @@ class SnmpLivePoller:
         if_oper = snmp_walk_subtree(sock, ip, community, OID_IF_OPER)
         if_hspeed = snmp_walk_subtree(sock, ip, community, OID_IF_HSPEED)
         hc_present = set(snmp_walk_subtree(sock, ip, community, OID_IF_HC_IN).keys())
+        ip_adent = snmp_walk_subtree(sock, ip, community, OID_IP_ADENT_IFINDEX)
+
+        ips_by_if = {}
+        for ipv4_addr, if_i in ip_adent.items():
+            ips_by_if.setdefault(str(if_i), []).append(str(ipv4_addr))
 
         nic_map = {}
         for idx, desc in if_descr.items():
@@ -395,11 +545,14 @@ class SnmpLivePoller:
             if VIRTUAL_IF_RE.search(clean_desc):
                 continue
             speed_mbps = int(if_hspeed.get(idx) or 0)
+            bound_ips = ips_by_if.get(str(idx), [])
             nic_map[idx] = {
                 "idx": idx,
                 "name": clean_desc,
                 "speed_mbps": speed_mbps,
                 "use_hc64": idx in hc_present,
+                "ips": bound_ips,
+                "is_10_9_20": any(a.startswith("10.9.20.") for a in bound_ips),
             }
 
         return {
@@ -518,12 +671,35 @@ class SnmpLivePoller:
                 max_speed_mbps = max(max_speed_mbps, nm["speed_mbps"])
                 nics_live.append({
                     "name": nm["name"],
+                    "ips": nm.get("ips", []),
+                    "is_10_9_20": nm.get("is_10_9_20", False),
                     "speed_mbps": nm["speed_mbps"],
                     "rx_mbps": rx_m,
                     "tx_mbps": tx_m,
                     "discards": n_disc,
                     "errors": n_err,
                 })
+
+            net_10_9_20 = None
+            for nic_obj in nics_live:
+                ip_20 = next((a for a in nic_obj.get("ips", []) if a.startswith("10.9.20.")), None)
+                if ip_20:
+                    spd = nic_obj["speed_mbps"] or 10000
+                    rx_v = nic_obj["rx_mbps"]
+                    tx_v = nic_obj["tx_mbps"]
+                    net_10_9_20 = {
+                        "ip": ip_20,
+                        "subnet": "10.9.20.0/24",
+                        "if_name": nic_obj["name"],
+                        "speed_mbps": spd,
+                        "rx_mbps": rx_v,
+                        "tx_mbps": tx_v,
+                        "total_mbps": round(rx_v + tx_v, 2),
+                        "load_pct": round((max(rx_v, tx_v) / spd) * 100.0, 2) if spd > 0 else 0.0,
+                        "discards": nic_obj["discards"],
+                        "errors": nic_obj["errors"],
+                    }
+                    break
 
             # Tasa diferencial de retransmisiones TCP/s y conexiones activas
             tcp_estab = int(vals.get(OID_TCP_CURR_ESTAB) or 0)
@@ -564,6 +740,8 @@ class SnmpLivePoller:
                 "d_drive": d_info,
                 "rx_mbps": round(tot_rx_mbps, 2),
                 "tx_mbps": round(tot_tx_mbps, 2),
+                "net_10_9_20": net_10_9_20,
+                "gpu_live": self._get_gpu_cached(ip),
                 "max_link_mbps": max_speed_mbps,
                 "ports_10g_up": ports_10g,
                 "net_discards": tot_discards,
@@ -611,6 +789,8 @@ class SnmpLivePoller:
         cluster_cpu = round(sum(r["cpu_pct"] for r in proc_online) / len(proc_online), 1) if proc_online else 0.0
         cluster_rx = round(sum(r["rx_mbps"] for r in proc_online), 2)
         cluster_tx = round(sum(r["tx_mbps"] for r in proc_online), 2)
+        cluster_20_rx = round(sum((r.get("net_10_9_20") or {}).get("rx_mbps", 0.0) for r in proc_online), 2)
+        cluster_20_tx = round(sum((r.get("net_10_9_20") or {}).get("tx_mbps", 0.0) for r in proc_online), 2)
         now_ts = datetime.now().strftime("%H:%M:%S")
         now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         poll_ms = round((time.monotonic() - t_all) * 1000.0, 1)
@@ -620,11 +800,15 @@ class SnmpLivePoller:
             "cluster_cpu_pct": cluster_cpu,
             "cluster_rx_mbps": cluster_rx,
             "cluster_tx_mbps": cluster_tx,
+            "cluster_10_9_20_rx_mbps": cluster_20_rx,
+            "cluster_10_9_20_tx_mbps": cluster_20_tx,
             "nodes": {
                 r["hostname"]: {
                     "cpu_pct": r["cpu_pct"],
                     "rx_mbps": r["rx_mbps"],
                     "tx_mbps": r["tx_mbps"],
+                    "rx_10_9_20_mbps": (r.get("net_10_9_20") or {}).get("rx_mbps", 0.0),
+                    "tx_10_9_20_mbps": (r.get("net_10_9_20") or {}).get("tx_mbps", 0.0),
                 }
                 for r in proc_online
             },
@@ -642,6 +826,8 @@ class SnmpLivePoller:
                 "cluster_cpu_pct": cluster_cpu,
                 "cluster_rx_mbps": cluster_rx,
                 "cluster_tx_mbps": cluster_tx,
+                "cluster_10_9_20_rx_mbps": cluster_20_rx,
+                "cluster_10_9_20_tx_mbps": cluster_20_tx,
                 "hosts": results,
             }
             self._history.append(hist_point)

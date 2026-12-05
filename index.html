@@ -1038,6 +1038,358 @@
     .bar-fill.orange { background: var(--tu-orange); }
     .bar-fill.green { background: var(--tu-green); }
     .bar-fill.magenta { background: var(--tu-magenta); }
+    .bar-fill.violet { background: var(--tu-violet); }
+
+    /* =========================================================================
+       FILA 1 HERO: 4 TARJETAS EN VIVO POR NODO LIGHTSPEED (CPU, RAM, GPU, 10.9.20.0/24)
+       ========================================================================= */
+    .hero-nodes-live-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hero-node-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 100%), var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--node-accent, var(--tu-cyan));
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .hero-node-card:hover {
+      border-color: var(--bd-strong);
+      border-top-color: var(--node-accent, var(--tu-cyan));
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+    }
+
+    .hero-node-card.offline {
+      border-top-color: var(--tu-red);
+      opacity: 0.88;
+    }
+
+    .hero-node-hdr {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-node-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .hero-node-ip {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--tu-cyan);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .hero-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(63, 185, 80, 0.13);
+      border: 1px solid rgba(63, 185, 80, 0.42);
+      color: #86EFAC;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-live-pill.down {
+      background: rgba(245, 45, 31, 0.16);
+      border-color: rgba(245, 45, 31, 0.48);
+      color: #FCA5A5;
+    }
+
+    .hero-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tu-green);
+      box-shadow: 0 0 8px rgba(63, 185, 80, 0.85);
+      flex-shrink: 0;
+    }
+
+    .hero-live-pill.down .hero-live-dot {
+      background: var(--tu-red);
+      box-shadow: none;
+    }
+
+    .hero-metrics-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .hero-metric-row {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hero-metric-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-metric-lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-metric-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-metric-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-node-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }
+
+    .hero-foot-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--tu-cyan);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hero-foot-link:hover {
+      color: var(--tu-orange);
+      text-decoration: underline;
+    }
+
+    /* =========================================================================
+       FILA 2 COMPACTA: TOP 5 WORKFLOWS (24H / 7D / 30D) + PULSO OPERATIVO CLAVE
+       ========================================================================= */
+    .compact-top5-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .compact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .compact-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--cc-accent, var(--tu-orange));
+    }
+
+    .compact-card-hdr {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .compact-card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .compact-card-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    .top5-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .top5-mini-row {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: background-color 130ms ease, border-color 130ms ease;
+    }
+
+    .top5-mini-row:hover {
+      background: var(--surface-3);
+      border-color: var(--tu-orange);
+    }
+
+    .top5-mini-top {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .top5-mini-rank {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top5-mini-rank.top1 {
+      color: #FDBA74;
+    }
+
+    .top5-mini-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top5-mini-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .top5-mini-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top5-bar {
+      height: 4px;
+      background: #121316;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .top5-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--cc-accent, var(--tu-orange));
+    }
+
+    .vitals-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .vital-mini-item {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 130ms ease, border-color 130ms ease;
+    }
+
+    .vital-mini-item:hover {
+      background: var(--surface-3);
+      border-color: var(--bd-strong);
+    }
+
+    .vital-mini-lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .vital-mini-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
 
     .gpu-list {
       display: grid;
@@ -1326,6 +1678,12 @@
     }
 
     /* RESPONSIVE MÓVIL INTEGRAL (<= 960px & <= 768px) */
+    @media (max-width: 1360px) {
+      .hero-nodes-live-grid, .compact-top5-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 1280px) {
       .kpi-grid-op, .kpi-grid-eng {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1361,7 +1719,7 @@
       .header-title {
         font-size: 21px !important;
       }
-      .kpi-grid-op, .kpi-grid-eng, .nodes-grid, .alerts-stack, .meter-grid, .gpu-list, .modal-kpi-strip, .method-grid, .peak-valley-duo {
+      .hero-nodes-live-grid, .compact-top5-grid, .kpi-grid-op, .kpi-grid-eng, .nodes-grid, .alerts-stack, .meter-grid, .gpu-list, .modal-kpi-strip, .method-grid, .peak-valley-duo {
         grid-template-columns: 1fr;
       }
       .top10-item {
@@ -1578,7 +1936,57 @@
          ÁMBITO 1 · VISTA 1.1: PANORAMA & TOP WORKFLOWS (OPERACIÓN)
          ========================================================================= -->
     <section class="tab-pane active" id="pane-op-overview">
-      <!-- KPIs Ejecutivos de Operación (Exclusivos del Panorama de Uso, CERO ruido de discos/hardware) -->
+      <!-- LÍNEA 1 (PRIMERA LÍNEA HERO): 4 TARJETAS EN VIVO (1 POR NODO LIGHTSPEED G10: CPU, RAM, GPU, RED 10.9.20.0/24) -->
+      <div class="hero-nodes-live-grid" id="heroLiveNodesGrid" aria-label="Estado en vivo de los 4 nodos Lightspeed"></div>
+
+      <!-- LÍNEA 2 (TARJETAS COMPACTAS): TOP 5 MAYOR CARGA (24 HRS, 7 DÍAS, 30 DÍAS) + DATOS CLAVE OPERATIVOS -->
+      <div class="compact-top5-grid" aria-label="Top 5 workflows por ventana y pulso operativo">
+        <article class="compact-card tu-spotlight" style="--cc-accent:#38BDF8;">
+          <div class="compact-card-hdr">
+            <div>
+              <h2 class="compact-card-title">Top 5 Mayor Carga · 24 Horas</h2>
+              <div class="compact-card-sub" id="top5Sub24h">--</div>
+            </div>
+            <span class="mini-chip cyan">24h</span>
+          </div>
+          <div class="top5-mini-list" id="top5List24h"></div>
+        </article>
+
+        <article class="compact-card tu-spotlight" style="--cc-accent:#FF5900;">
+          <div class="compact-card-hdr">
+            <div>
+              <h2 class="compact-card-title">Top 5 Mayor Carga · 7 Días</h2>
+              <div class="compact-card-sub" id="top5Sub7d">--</div>
+            </div>
+            <span class="mini-chip orange">7d</span>
+          </div>
+          <div class="top5-mini-list" id="top5List7d"></div>
+        </article>
+
+        <article class="compact-card tu-spotlight" style="--cc-accent:#A855F7;">
+          <div class="compact-card-hdr">
+            <div>
+              <h2 class="compact-card-title">Top 5 Mayor Carga · 30 Días</h2>
+              <div class="compact-card-sub" id="top5Sub30d">--</div>
+            </div>
+            <span class="mini-chip" style="border-color:rgba(168,85,247,0.45);color:#D8B4FE;background:rgba(168,85,247,0.14);">30d</span>
+          </div>
+          <div class="top5-mini-list" id="top5List30d"></div>
+        </article>
+
+        <article class="compact-card tu-spotlight" style="--cc-accent:#3FB950;">
+          <div class="compact-card-hdr">
+            <div>
+              <h2 class="compact-card-title">Pulso Operativo y Datos Clave</h2>
+              <div class="compact-card-sub" id="vitalsSubHdr">Estado global del dominio Vantage</div>
+            </div>
+            <span class="mini-chip green" id="vitalsLiveBadge">EN VIVO</span>
+          </div>
+          <div class="vitals-mini-list" id="opVitalsCompactList"></div>
+        </article>
+      </div>
+
+      <!-- Indicadores por Ventana Seleccionada (24h / 7d / 30d) -->
       <div class="kpi-grid-op" aria-label="Indicadores operativos de Vantage">
         <div class="kpi-card tu-spotlight clickable" style="--kpi-accent:#38BDF8;" onclick="switchTab('op-jobs')">
           <div class="kpi-top">
@@ -2377,6 +2785,7 @@
           renderHourlyChart();
           renderCategoryChart();
           renderDailyChart();
+          pollSnmpOnce();
         } else if (tabId === 'eng-nodes') {
           renderNodeChart();
           renderServiceByNodeSection();
@@ -2608,6 +3017,8 @@
       document.getElementById('kpiOpOnlineUnusedSub').innerHTML =
         `<span class="mini-chip magenta">&gt;90d: ${onUn90}</span><span class="mini-chip yellow">Total inactivos &gt;30d: ${s.workflows_unused_30d || 0}</span>`;
 
+      renderHeroLiveNodeCards();
+      renderCompactTop5AndVitals();
       renderPeakValleyLists(win, wLbl);
       renderCategoriesSection(cats, wLbl);
       renderHeatmap(win, wLbl);
@@ -2619,6 +3030,402 @@
         renderCategoryChart();
         renderDailyChart();
       }
+    }
+
+    function fmtBw(mbps) {
+      const v = Number(mbps || 0);
+      if (v >= 1000) return `${(v / 1000).toFixed(2)} Gbps`;
+      return `${v.toFixed(1)} Mbps`;
+    }
+
+    function fmtProcLoad(hrs) {
+      const h = Number(hrs || 0);
+      if (h >= 1) return `${h.toFixed(1)} h`;
+      if (h > 0) return `${Math.max(1, Math.round(h * 60))} min`;
+      return '0 min';
+    }
+
+    function resolveNodeLiveState(n) {
+      const h = ((SNMP_DATA || {}).hosts || {})[n.ip] || {};
+      const snmpUp = Boolean(h.online);
+      const isUp = snmpUp || Boolean(n.online);
+
+      const cpuPct = snmpUp ? Number(h.cpu_pct || 0) : Number(n.cpu_pct || 0);
+      const cpuPeak = snmpUp ? Number(h.cpu_max_thread_pct || cpuPct) : cpuPct;
+      const threads = snmpUp ? (h.logical_threads || n.logical_cores || 48) : (n.logical_cores || 48);
+
+      const ramObj = (snmpUp && h.ram) ? h.ram : null;
+      const ramPct = ramObj ? Number(ramObj.used_pct || 0) : Number(n.ram_pct || 0);
+      const ramUsed = ramObj ? Number(ramObj.used_gb || 0).toFixed(1) : Number(n.ram_used_gb || 0).toFixed(1);
+      const ramTotal = ramObj ? Math.round(Number(ramObj.total_gb || 0)) : Math.round(Number(n.ram_total_gb || 0));
+
+      const gl = h.gpu_live || null;
+      let gpuPct = 0;
+      let gpuSubLeft = '2x GPU NVIDIA';
+      let gpuSubRight = '--';
+      if (gl && gl.gpu_count) {
+        gpuPct = Number(gl.active_pct || 0);
+        const encTag = gl.enc_pct > 0 ? ` · NVENC ${gl.enc_pct}%` : (gl.dec_pct > 0 ? ` · NVDEC ${gl.dec_pct}%` : '');
+        const shortModel = String(gl.model || 'GPU').replace('Quadro ', '');
+        gpuSubLeft = `${gl.gpu_count}x ${shortModel}${encTag}`;
+        gpuSubRight = `VRAM ${gl.vram_used_gb}/${gl.vram_total_gb}G · ${gl.max_temp_c}°C`;
+      } else if ((n.gpus || []).length) {
+        const gpus = n.gpus;
+        gpuPct = Math.max(...gpus.map(g => Number(g.util_pct || 0)));
+        const shortModel = String(gpus[0].name || 'GPU').replace('NVIDIA ', '').replace('Quadro ', '');
+        const usedG = (gpus.reduce((a, g) => a + Number(g.mem_used_mib || 0), 0) / 1024).toFixed(1);
+        const totG = Math.round(gpus.reduce((a, g) => a + Number(g.mem_total_mib || 0), 0) / 1024);
+        const maxT = Math.max(...gpus.map(g => Number(g.temp_c || 0)));
+        gpuSubLeft = `${gpus.length}x ${shortModel}`;
+        gpuSubRight = `VRAM ${usedG}/${totG}G · ${maxT}°C`;
+      }
+
+      const n20 = h.net_10_9_20 || null;
+      const spdMbps = n20 ? (n20.speed_mbps || 10000) : 10000;
+      const rx20 = n20 ? Number(n20.rx_mbps || 0) : 0;
+      const tx20 = n20 ? Number(n20.tx_mbps || 0) : 0;
+      const netPct = n20 ? Number(n20.load_pct || 0) : 0;
+      const spdLbl = spdMbps >= 1000 ? `${Math.round(spdMbps / 1000)} GbE` : `${spdMbps}M`;
+
+      const svcsOk = snmpUp ? (h.win_services_ok ?? n.soa_services_online ?? 0) : (n.soa_services_online ?? 0);
+      const svcsTot = snmpUp ? (h.win_services_total ?? n.soa_services_total ?? 12) : (n.soa_services_total ?? 12);
+      const svcsStopped = snmpUp ? (h.win_services_stopped || []) : [];
+
+      return {
+        isUp,
+        snmpUp,
+        latMs: h.latency_ms,
+        cpuPct,
+        cpuPeak,
+        threads,
+        ramPct,
+        ramUsed,
+        ramTotal,
+        gpuPct,
+        gpuSubLeft,
+        gpuSubRight,
+        netPct,
+        rx20,
+        tx20,
+        spdLbl,
+        svcsOk,
+        svcsTot,
+        svcsStopped,
+        sessions: n.active_sessions || 0,
+        hours24: n.compute_hours_24h || 0,
+      };
+    }
+
+    function cpuBarClass(pct) {
+      return pct >= 85 ? 'crit' : (pct >= 60 ? 'warn' : '');
+    }
+
+    function ramBarClass(pct) {
+      return pct >= 88 ? 'crit' : (pct >= 75 ? 'warn' : 'violet');
+    }
+
+    function gpuBarClass(pct) {
+      return pct >= 85 ? 'crit' : (pct >= 60 ? 'warn' : 'green');
+    }
+
+    function netBarClass(pct) {
+      return pct >= 80 ? 'crit' : (pct >= 35 ? 'orange' : (pct >= 3 ? 'cyan' : ''));
+    }
+
+    function renderHeroLiveNodeCards() {
+      const box = document.getElementById('heroLiveNodesGrid');
+      if (!box || !APP_DATA) return;
+      const procNodes = (APP_DATA.nodes || [])
+        .filter(n => !n.is_db)
+        .slice()
+        .sort((a, b) => String(a.hostname || '').localeCompare(String(b.hostname || ''), undefined, { numeric: true }));
+
+      const accents = ['#38BDF8', '#FF5900', '#A855F7', '#3FB950'];
+
+      box.innerHTML = procNodes.map((n, idx) => {
+        const st = resolveNodeLiveState(n);
+        const acc = accents[idx % accents.length];
+        const svcTxt = st.svcsStopped.length > 0
+          ? `<span style="color:#FCA5A5;">Alerta Svc (${st.svcsOk}/${st.svcsTot})</span>`
+          : `<span>Svcs ${st.svcsOk}/${st.svcsTot} OK</span>`;
+
+        return `
+          <article class="hero-node-card tu-spotlight ${st.isUp ? '' : 'offline'}" data-hero-ip="${esc(n.ip)}" style="--node-accent:${acc};">
+            <div class="hero-node-hdr">
+              <div>
+                <div class="hero-node-title">${esc(n.hostname)}</div>
+                <div class="hero-node-ip">${esc(n.ip)} · 10.9.20.0/24</div>
+              </div>
+              <span class="hero-live-pill ${st.isUp ? '' : 'down'}" data-hero="pill">
+                <span class="hero-live-dot" aria-hidden="true"></span>
+                <span data-hero="pill-txt">${st.isUp ? (st.snmpUp ? 'VIVO 5s' : 'ONLINE') : 'OFFLINE'}</span>
+              </span>
+            </div>
+
+            <div class="hero-metrics-stack">
+              <div class="hero-metric-row">
+                <div class="hero-metric-top">
+                  <span class="hero-metric-lbl">CPU en Uso</span>
+                  <span class="hero-metric-val" data-hero="cpu-val">${st.cpuPct.toFixed(1)}%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill ${cpuBarClass(st.cpuPct)}" data-hero="cpu-bar" style="width:${Math.min(100, st.cpuPct)}%;"></div>
+                </div>
+                <div class="hero-metric-sub">
+                  <span data-hero="cpu-threads">${st.threads} hilos lógicos</span>
+                  <span data-hero="cpu-peak">Pico hilo: ${st.cpuPeak}%</span>
+                </div>
+              </div>
+
+              <div class="hero-metric-row">
+                <div class="hero-metric-top">
+                  <span class="hero-metric-lbl">RAM en Uso</span>
+                  <span class="hero-metric-val" data-hero="ram-val">${st.ramPct.toFixed(1)}%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill ${ramBarClass(st.ramPct)}" data-hero="ram-bar" style="width:${Math.min(100, st.ramPct)}%;"></div>
+                </div>
+                <div class="hero-metric-sub">
+                  <span>Memoria física</span>
+                  <span data-hero="ram-gb">${st.ramUsed} / ${st.ramTotal} GB</span>
+                </div>
+              </div>
+
+              <div class="hero-metric-row">
+                <div class="hero-metric-top">
+                  <span class="hero-metric-lbl">GPU en Uso</span>
+                  <span class="hero-metric-val" data-hero="gpu-val">${st.gpuPct.toFixed(1)}%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill ${gpuBarClass(st.gpuPct)}" data-hero="gpu-bar" style="width:${Math.min(100, st.gpuPct)}%;"></div>
+                </div>
+                <div class="hero-metric-sub">
+                  <span data-hero="gpu-left">${esc(st.gpuSubLeft)}</span>
+                  <span data-hero="gpu-right">${esc(st.gpuSubRight)}</span>
+                </div>
+              </div>
+
+              <div class="hero-metric-row">
+                <div class="hero-metric-top">
+                  <span class="hero-metric-lbl">Red 10.9.20.0/24 (${esc(st.spdLbl)})</span>
+                  <span class="hero-metric-val" data-hero="net-val">${st.netPct.toFixed(1)}%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill ${netBarClass(st.netPct)}" data-hero="net-bar" style="width:${Math.max(st.rx20 + st.tx20 > 0.5 ? 2 : 0, Math.min(100, st.netPct))}%;"></div>
+                </div>
+                <div class="hero-metric-sub">
+                  <span data-hero="net-rx" style="color:#7DD3FC;">RX ${fmtBw(st.rx20)}</span>
+                  <span data-hero="net-tx" style="color:#FDBA74;">TX ${fmtBw(st.tx20)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-node-foot">
+              <span data-hero="foot-svcs">${svcTxt} · ${st.sessions} ses. · 24h: ${st.hours24} h</span>
+              <button type="button" class="hero-foot-link" onclick="setScope('eng')">Ver nodo</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function updateHeroLiveNodeCardsInPlace() {
+      if (!APP_DATA || !SNMP_DATA) return;
+      const procNodes = (APP_DATA.nodes || []).filter(n => !n.is_db);
+      if (!document.querySelector('.hero-node-card')) {
+        renderHeroLiveNodeCards();
+        return;
+      }
+      procNodes.forEach(n => {
+        const card = document.querySelector(`.hero-node-card[data-hero-ip="${n.ip}"]`);
+        if (!card) return;
+        const st = resolveNodeLiveState(n);
+        card.classList.toggle('offline', !st.isUp);
+
+        const pill = card.querySelector('[data-hero="pill"]');
+        const pillTxt = card.querySelector('[data-hero="pill-txt"]');
+        if (pill) pill.className = 'hero-live-pill' + (st.isUp ? '' : ' down');
+        if (pillTxt) pillTxt.textContent = st.isUp ? (st.snmpUp ? 'VIVO 5s' : 'ONLINE') : 'OFFLINE';
+
+        const cVal = card.querySelector('[data-hero="cpu-val"]');
+        const cBar = card.querySelector('[data-hero="cpu-bar"]');
+        const cPk = card.querySelector('[data-hero="cpu-peak"]');
+        if (cVal) cVal.textContent = `${st.cpuPct.toFixed(1)}%`;
+        if (cBar) {
+          cBar.style.width = `${Math.min(100, st.cpuPct)}%`;
+          cBar.className = 'bar-fill ' + cpuBarClass(st.cpuPct);
+        }
+        if (cPk) cPk.textContent = `Pico hilo: ${st.cpuPeak}%`;
+
+        const rVal = card.querySelector('[data-hero="ram-val"]');
+        const rBar = card.querySelector('[data-hero="ram-bar"]');
+        const rGb = card.querySelector('[data-hero="ram-gb"]');
+        if (rVal) rVal.textContent = `${st.ramPct.toFixed(1)}%`;
+        if (rBar) {
+          rBar.style.width = `${Math.min(100, st.ramPct)}%`;
+          rBar.className = 'bar-fill ' + ramBarClass(st.ramPct);
+        }
+        if (rGb) rGb.textContent = `${st.ramUsed} / ${st.ramTotal} GB`;
+
+        const gVal = card.querySelector('[data-hero="gpu-val"]');
+        const gBar = card.querySelector('[data-hero="gpu-bar"]');
+        const gL = card.querySelector('[data-hero="gpu-left"]');
+        const gR = card.querySelector('[data-hero="gpu-right"]');
+        if (gVal) gVal.textContent = `${st.gpuPct.toFixed(1)}%`;
+        if (gBar) {
+          gBar.style.width = `${Math.min(100, st.gpuPct)}%`;
+          gBar.className = 'bar-fill ' + gpuBarClass(st.gpuPct);
+        }
+        if (gL) gL.textContent = st.gpuSubLeft;
+        if (gR) gR.textContent = st.gpuSubRight;
+
+        const nVal = card.querySelector('[data-hero="net-val"]');
+        const nBar = card.querySelector('[data-hero="net-bar"]');
+        const nRx = card.querySelector('[data-hero="net-rx"]');
+        const nTx = card.querySelector('[data-hero="net-tx"]');
+        if (nVal) nVal.textContent = `${st.netPct.toFixed(1)}%`;
+        if (nBar) {
+          nBar.style.width = `${Math.max(st.rx20 + st.tx20 > 0.5 ? 2 : 0, Math.min(100, st.netPct))}%`;
+          nBar.className = 'bar-fill ' + netBarClass(st.netPct);
+        }
+        if (nRx) nRx.textContent = `RX ${fmtBw(st.rx20)}`;
+        if (nTx) nTx.textContent = `TX ${fmtBw(st.tx20)}`;
+
+        const fSvcs = card.querySelector('[data-hero="foot-svcs"]');
+        if (fSvcs) {
+          const svcTxt = st.svcsStopped.length > 0
+            ? `<span style="color:#FCA5A5;">Alerta Svc (${st.svcsOk}/${st.svcsTot})</span>`
+            : `<span>Svcs ${st.svcsOk}/${st.svcsTot} OK</span>`;
+          fSvcs.innerHTML = `${svcTxt} · ${st.sessions} ses. · 24h: ${st.hours24} h`;
+        }
+      });
+    }
+
+    function renderCompactTop5Window(listId, subId, cField, jField, fField, winObj) {
+      const box = document.getElementById(listId);
+      const subEl = document.getElementById(subId);
+      if (!box || !APP_DATA) return;
+
+      const totJobs = (winObj && winObj.total_jobs != null)
+        ? winObj.total_jobs
+        : (APP_DATA.workflows || []).reduce((acc, w) => acc + Number(w[jField] || 0), 0);
+      const totHrs = (winObj && winObj.compute_hours != null)
+        ? winObj.compute_hours
+        : +(APP_DATA.workflows || []).reduce((acc, w) => acc + Number(w[cField] || 0), 0).toFixed(1);
+
+      if (subEl) {
+        subEl.textContent = `Total: ${fmtNum(totJobs)} jobs · ${fmtNum(totHrs)} h proc.`;
+      }
+
+      const top5 = (APP_DATA.workflows || [])
+        .filter(w => Number(w[cField] || 0) > 0 || Number(w[jField] || 0) > 0)
+        .sort((a, b) => (Number(b[cField] || 0) - Number(a[cField] || 0)) || (Number(b[jField] || 0) - Number(a[jField] || 0)))
+        .slice(0, 5);
+
+      if (!top5.length) {
+        box.innerHTML = `<div style="color:var(--text-muted);font-size:13px;padding:12px 4px;">Sin carga procesada en esta ventana.</div>`;
+        return;
+      }
+
+      const maxVal = Math.max(0.01, ...top5.map(w => Number(w[cField] || 0) || (Number(w[jField] || 0) * 0.01)));
+      box.innerHTML = top5.map((w, idx) => {
+        const hrs = Number(w[cField] || 0);
+        const jobs = Number(w[jField] || 0);
+        const fails = Number(w[fField] || 0);
+        const metricRef = hrs || (jobs * 0.01);
+        const pct = Math.max(6, Math.min(100, Math.round((metricRef / maxVal) * 100)));
+        const failTag = fails > 0 ? ` · <span style="color:#FCA5A5;">${fails} fallos</span>` : '';
+        return `
+          <div class="top5-mini-row" role="button" tabindex="0" onclick="openWfModal('${esc(w.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openWfModal('${esc(w.id)}');}" title="${esc(w.name)} (${esc(w.category)}) — ${fmtProcLoad(hrs)} · ${fmtNum(jobs)} jobs">
+            <div class="top5-mini-top">
+              <span class="top5-mini-rank ${idx === 0 ? 'top1' : ''}">#${idx + 1}</span>
+              <span class="top5-mini-name">${esc(w.name)}</span>
+              <span class="top5-mini-val">${fmtProcLoad(hrs)}</span>
+            </div>
+            <div class="top5-bar"><div class="top5-bar-fill" style="width:${pct}%;"></div></div>
+            <div class="top5-mini-meta">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(w.category)}</span>
+              <span class="mono">${fmtNum(jobs)} jobs${failTag}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCompactTop5AndVitals() {
+      if (!APP_DATA) return;
+      const s = APP_DATA.summary || {};
+      const tw = APP_DATA.time_windows || {};
+      const w24 = tw['24h'] || {};
+      const w7 = tw['7d'] || {};
+      const w30 = tw['30d'] || {};
+
+      renderCompactTop5Window('top5List24h', 'top5Sub24h', 'compute_hours_24h', 'jobs_24h', 'failed_24h', w24);
+      renderCompactTop5Window('top5List7d', 'top5Sub7d', 'compute_hours_7d', 'jobs_7d', 'failed_7d', w7);
+      renderCompactTop5Window('top5List30d', 'top5Sub30d', 'compute_hours_30d', 'jobs_30d', 'failed_30d', w30);
+
+      const activeJobs = ((APP_DATA.jobs || {}).active || []).length;
+      const totSess = (APP_DATA.nodes || []).filter(n => !n.is_db).reduce((a, n) => a + (n.active_sessions || 0), 0);
+      const sr24 = w24.success_rate_pct ?? 100;
+      const fail24 = s.failed_24h ?? w24.failed_jobs ?? 0;
+      const fail30 = s.failed_30d ?? w30.failed_jobs ?? 0;
+
+      const nonCoreSvcs = (((APP_DATA.service_stats || {}).by_service) || []).filter(sv => !sv.is_core);
+      const topSvc = nonCoreSvcs.slice().sort((a, b) => (b.hours_24h - a.hours_24h) || (b.hours_30d - a.hours_30d))[0];
+      const peak0 = ((w30.peak_hours || s.peak_hours || [])[0]);
+      const valley0 = ((w30.valley_hours || s.valley_hours || [])[0]);
+
+      const net20Rx = SNMP_DATA ? Number(SNMP_DATA.cluster_10_9_20_rx_mbps || 0) : 0;
+      const net20Tx = SNMP_DATA ? Number(SNMP_DATA.cluster_10_9_20_tx_mbps || 0) : 0;
+      const subHdr = document.getElementById('vitalsSubHdr');
+      if (subHdr) {
+        subHdr.textContent = `Red 10.9.20.0/24 total: RX ${fmtBw(net20Rx)} · TX ${fmtBw(net20Tx)}`;
+      }
+
+      const vitalsBox = document.getElementById('opVitalsCompactList');
+      if (!vitalsBox) return;
+
+      vitalsBox.innerHTML = `
+        <div class="vital-mini-item" role="button" tabindex="0" onclick="switchTab('op-jobs')" onkeydown="if(event.key==='Enter')switchTab('op-jobs')">
+          <div>
+            <div class="vital-mini-lbl">Cola en Vivo &amp; Sesiones</div>
+            <div class="vital-mini-sub">${totSess} sesiones activas · ${s.watchers_active || 0} watchers</div>
+          </div>
+          <span class="mini-chip ${activeJobs > 0 ? 'orange' : 'green'}">${activeJobs} en curso</span>
+        </div>
+
+        <div class="vital-mini-item" role="button" tabindex="0" onclick="switchTab('op-jobs')" onkeydown="if(event.key==='Enter')switchTab('op-jobs')">
+          <div>
+            <div class="vital-mini-lbl">Éxito y Trabajos Fallidos</div>
+            <div class="vital-mini-sub">24h: ${fail24} fallos · 30d: ${fmtNum(fail30)} fallos</div>
+          </div>
+          <span class="mini-chip ${sr24 >= 97 ? 'green' : (sr24 >= 90 ? 'yellow' : 'red')}">${sr24}% éxito</span>
+        </div>
+
+        <div class="vital-mini-item" role="button" tabindex="0" onclick="setScope('eng')" onkeydown="if(event.key==='Enter')setScope('eng')">
+          <div style="min-width:0;">
+            <div class="vital-mini-lbl">Servicio Más Demandado</div>
+            <div class="vital-mini-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${topSvc ? esc(topSvc.service_label) : 'Vantage Transcode'} (24h: ${topSvc ? topSvc.hours_24h : 0} h)</div>
+          </div>
+          <span class="mini-chip cyan">${topSvc ? topSvc.hours_30d : 0} h / 30d</span>
+        </div>
+
+        <div class="vital-mini-item" role="button" tabindex="0" onclick="document.getElementById('hourlyChart').scrollIntoView({behavior:'smooth'})" onkeydown="if(event.key==='Enter')document.getElementById('hourlyChart').scrollIntoView({behavior:'smooth'})">
+          <div>
+            <div class="vital-mini-lbl">Hora Pico vs. Ventana Valle</div>
+            <div class="vital-mini-sub">Pico ${peak0 ? esc(peak0.label) : '--'} · Valle ${valley0 ? esc(valley0.label) : '--'}</div>
+          </div>
+          <span class="mini-chip orange">${peak0 ? fmtNum(peak0.total_jobs) + ' jobs' : '--'}</span>
+        </div>
+
+        <div class="vital-mini-item" role="button" tabindex="0" onclick="openWorkflowFilter('online_unused_30d')" onkeydown="if(event.key==='Enter')openWorkflowFilter('online_unused_30d')">
+          <div>
+            <div class="vital-mini-lbl">Higiene de Workflows &amp; SOA</div>
+            <div class="vital-mini-sub">${s.workflows_recent_7d || 0} activos &lt;=7d · SOA ${s.soa_services_online || 0}/${s.soa_services_total || 76}</div>
+          </div>
+          <span class="mini-chip magenta">${s.workflows_online_unused_30d || 0} sin uso</span>
+        </div>
+      `;
     }
 
     function getCatField(c, base) {
@@ -3582,7 +4389,10 @@
             </td>
             <td data-label="CPU Vivo" class="mono"><strong>${h.cpu_pct}%</strong> <span style="color:var(--text-muted);font-size:13px;">(pico ${h.cpu_max_thread_pct}%)</span></td>
             <td data-label="Red 10GbE" class="mono">
-              <div><span style="color:#7DD3FC;">RX ${h.rx_mbps.toFixed(2)}</span> · <span style="color:#FDBA74;">TX ${h.tx_mbps.toFixed(2)} Mbps</span></div>
+              ${h.net_10_9_20
+                ? `<div><span style="color:#7DD3FC;">RX ${h.net_10_9_20.rx_mbps.toFixed(2)}</span> · <span style="color:#FDBA74;">TX ${h.net_10_9_20.tx_mbps.toFixed(2)} Mbps</span> <span style="color:var(--text-muted);font-size:13px;">(10.9.20.0/24)</span></div>`
+                : `<div><span style="color:#7DD3FC;">RX ${h.rx_mbps.toFixed(2)}</span> · <span style="color:#FDBA74;">TX ${h.tx_mbps.toFixed(2)} Mbps</span></div>`
+              }
               <div>${errDropTxt}</div>
             </td>
             <td data-label="TCP & Servicios" class="mono">
@@ -3615,9 +4425,20 @@
         }
         const netChip = card.querySelector('[data-live="snmp-net-chip"]');
         if (netChip) {
-          netChip.textContent = `SNMP ${h.latency_ms}ms · RX ${h.rx_mbps.toFixed(2)} / TX ${h.tx_mbps.toFixed(2)} Mbps`;
+          if (h.net_10_9_20) {
+            netChip.textContent = `10.9.20.0/24 (${h.latency_ms}ms) · RX ${fmtBw(h.net_10_9_20.rx_mbps)} / TX ${fmtBw(h.net_10_9_20.tx_mbps)}`;
+          } else {
+            netChip.textContent = `SNMP ${h.latency_ms}ms · RX ${h.rx_mbps.toFixed(2)} / TX ${h.tx_mbps.toFixed(2)} Mbps`;
+          }
         }
       });
+
+      // Actualizar en tiempo real las 4 tarjetas principales de nodos (Línea 1) y el total de subred 10.9.20.0/24
+      updateHeroLiveNodeCardsInPlace();
+      const subHdr = document.getElementById('vitalsSubHdr');
+      if (subHdr) {
+        subHdr.textContent = `Red 10.9.20.0/24 total: RX ${fmtBw(SNMP_DATA.cluster_10_9_20_rx_mbps || 0)} · TX ${fmtBw(SNMP_DATA.cluster_10_9_20_tx_mbps || 0)}`;
+      }
 
       if (ACTIVE_TAB === 'eng-nodes' && typeof Chart !== 'undefined') {
         const hist = SNMP_DATA.history || [];
@@ -3988,11 +4809,11 @@
       }).join('');
     }
 
-    // Carga inicial, refresco general cada 60s y telemetría SNMP en vivo cada 5s cuando Ingeniería está activa
+    // Carga inicial, refresco general cada 60s y telemetría SNMP + GPU en vivo cada 5s en Panorama e Ingeniería
     fetchTelemetry();
     setInterval(fetchTelemetry, 60000);
     setInterval(() => {
-      if (ACTIVE_SCOPE === 'eng') pollSnmpOnce();
+      if (ACTIVE_TAB === 'op-overview' || ACTIVE_SCOPE === 'eng') pollSnmpOnce();
     }, 5000);
   </script>
 </body>

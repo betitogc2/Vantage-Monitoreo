@@ -26,7 +26,10 @@
 
 El sistema fue diseñado bajo estándares **UI/UX Pro Max** y los lineamientos corporativos de homologación visual (`#121316` grafito NOC, cabecera `#000000`, tipografía 100% offline `Inter Local` / `JetBrains Mono Local`, cero emojis Unicode y responsividad móvil `<= 768px`), separando estrictamente la información en **dos ámbitos independientes** para no mezclar indicadores de operación diaria con diagnósticos de ingeniería:
 
-1. **Operación & Workflows (Vista principal por defecto):** enfocada en carga horaria `00:00–23:59`, mapa de calor `7×24`, **Top 10 Workflows** (por volumen de trabajos o **Tiempo de Procesamiento**), desglose por **Categoría** (26 categorías en Vantage), cola activa en tiempo real, auditoría de workflows **Online sin uso (`>30d` / `>90d`)** e historial de clips completados y fallidos.
+1. **Operación & Workflows (Vista principal por defecto):**
+   - **Línea 1 (Hero en Tiempo Real):** **4 tarjetas en vivo** (1 por cada nodo `Lightspeed G10`: `LSG10-1` a `LSG10-4`) con actualización cada `5 s` de **CPU en uso** (promedio y pico por hilo), **RAM en uso** (`%` y `GB`), **GPU en uso** (`SM`, `NVENC`/`NVDEC`, `VRAM` y temperatura cada `10 s` vía `nvidia-smi` + `dmon`) y **Carga de Red exclusiva sobre `10.9.20.0/24`** (`RX/TX` en `Mbps`/`Gbps` y `%` sobre enlace `10 GbE` mapeado vía `IP-MIB::ipAdEntIfIndex`, separado de `10.9.204.0/24`).
+   - **Línea 2 (Tarjetas Compactas):** **Top 5 Workflows de Mayor Carga** en paralelo para **`24 horas`**, **`7 días`** y **`30 días`** (tiempo de procesamiento + volumen de jobs, con acceso a detalle por clic), acompañado de una cuarta tarjeta de **Pulso Operativo y Datos Clave** (cola activa, tasa de éxito y fallos, servicio más demandado, ventana pico vs. valle e higiene de catálogo).
+   - **Paneles Analíticos:** curva horaria `00:00–23:59`, mapa de calor `7×24`, **Top 10 Workflows**, desglose por **Categoría** (26 categorías en Vantage), cola activa e historial de clips.
 2. **Ingeniería & Infraestructura:** telemetría en vivo cada **5 segundos vía SNMPv2c (`UDP :161`)**, analítica de **Servicios de Vantage más usados por nodo** (`Vantage Transcode / Flip64`, `Vantage DIVA`, `Vantage Avid`, `Vantage Analysis`, `Vantage Transport`, etc.), estado físico de las `8` GPUs NVIDIA, `76` servicios SOA, discos RAID/SSD, sincronía NTP y salud de la base SQL maestra.
 
 ---

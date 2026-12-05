@@ -41,7 +41,11 @@ class TestVantageMonitor(unittest.TestCase):
         self.assertIn("<title>Vantage Monitor | TelevisaUnivision</title>", html)
         self.assertIn('href="favicon_vantage.png"', html)
         self.assertNotIn("sso_widget.js", html, "Vantage Monitor es de acceso libre y no debe cargar sso_widget.js")
-        for required_id in ("btnScopeOp", "btnScopeEng", "pane-op-overview", "pane-eng-nodes", "wfDetailModal", "methodologyModal"):
+        for required_id in (
+            "btnScopeOp", "btnScopeEng", "pane-op-overview", "pane-eng-nodes",
+            "heroLiveNodesGrid", "top5List24h", "top5List7d", "top5List30d", "opVitalsCompactList",
+            "wfDetailModal", "methodologyModal"
+        ):
             self.assertIn(required_id, html, f"Falta elemento estructural {required_id} en index.html")
 
     def test_02_sensitive_files_blocked_403(self):
@@ -112,6 +116,10 @@ class TestVantageMonitor(unittest.TestCase):
             self.assertIn("win_services_ok", h)
             self.assertEqual(h.get("win_services_stopped"), [])
             self.assertIn("tcp_established", h)
+            if not h.get("is_db"):
+                n20 = h.get("net_10_9_20")
+                self.assertIsNotNone(n20, f"Nodo {h.get('hostname')} debe exponer telemetría de subred 10.9.20.0/24")
+                self.assertEqual(n20.get("subnet"), "10.9.20.0/24")
 
 
 if __name__ == "__main__":
